@@ -1,0 +1,52 @@
+site:
+  id: "demo_site"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@localhost:5432/cv"
+  redis_url: "redis://localhost:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    # One of: engine_path (TensorRT) or onnx_path (ONNX Runtime)
+    engine_path: ""
+    onnx_path: ""
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39, 40, 41]  # example COCO IDs; update for your training/classes
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: ""
+    input_size: [128, 256]  # (w,h) common for OSNet
+    similarity_threshold: 0.55
+
+cameras:
+  - id: "cam_1"
+    rtsp_url: "rtsp://user:pass@ip/stream"
+    enabled: true
+    neighbor_cameras: ["cam_2"]
+    rois:
+      shelves:
+        - id: "shelf_a"
+          polygon: [[100,200],[500,200],[500,400],[100,400]]
+      exits:
+        - id: "exit_a"
+          polygon: [[900,0],[1280,0],[1280,720],[900,720]]
+
+  - id: "cam_2"
+    rtsp_url: "rtsp://user:pass@ip/stream2"
+    enabled: false
+    neighbor_cameras: ["cam_1"]
+    rois:
+      shelves: []
+      exits: []
+
+
