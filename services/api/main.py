@@ -10,6 +10,7 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse
 
 from apps.theft_detection.rules import TheftRules, TheftRulesConfig
 from core.config import load_config
@@ -78,6 +79,8 @@ class AppState:
 
         self._event_buf: list[Event] = []
         self._event_buf_lock = threading.Lock()
+        self._event_seq = 0
+        self._event_buf_seq: list[tuple[int, Event]] = []  # (seq, event)
 
     def start(self) -> None:
         # Storage is best-effort so the API can boot without Docker.
@@ -121,8 +124,10 @@ class AppState:
             return
 
         with self._event_buf_lock:
-            self._event_buf.extend(events)
-            self._event_buf = self._event_buf[-1000:]
+            for e in events:
+                self._event_seq += 1
+                self._event_buf_seq.append((self._event_seq, e))
+            self._event_buf_seq = self._event_buf_seq[-1000:]
 
         # Persist to Postgres (best-effort)
         if self.db is not None:
@@ -153,9 +158,17 @@ class AppState:
             except Exception:
                 pass
 
-    def recent_events(self, limit: int = 200) -> list[Event]:
+    def recent_events(self, limit: int = 200) -> list[tuple[int, Event]]:
         with self._event_buf_lock:
-            return list(self._event_buf[-limit:])
+            return list(self._event_buf_seq[-limit:])
+
+    def events_after(self, last_seq: int, limit: int = 200) -> list[tuple[int, Event]]:
+        with self._event_buf_lock:
+            out: list[tuple[int, Event]] = []
+            for seq, e in self._event_buf_seq:
+                if seq > last_seq:
+                    out.append((seq, e))
+            return out[-limit:]
 
 
 app = FastAPI(title="CV Platform API")
@@ -185,22 +198,73 @@ def camera_status() -> Any:
 @app.get("/events/recent")
 def events_recent(limit: int = 200) -> Any:
     evs = state.recent_events(limit=limit)
-    return [asdict(e) for e in evs]
+    return [{"seq": seq, **asdict(e)} for seq, e in evs]
 
 
 @app.get("/events/stream")
 def events_stream() -> StreamingResponse:
     def gen():
-        idx = 0
+        last_seq = 0
+        last_keepalive = time.time()
         while True:
-            evs = state.recent_events(limit=200)
-            if idx < len(evs):
-                for e in evs[idx:]:
-                    yield f"data: {json.dumps(asdict(e))}\n\n"
-                idx = len(evs)
+            evs = state.events_after(last_seq=last_seq, limit=200)
+            if evs:
+                for seq, e in evs:
+                    last_seq = max(last_seq, seq)
+                    payload = {"seq": seq, **asdict(e)}
+                    yield f"data: {json.dumps(payload)}\n\n"
+
+            # keepalive every ~5s so proxies/browsers don't time out
+            now = time.time()
+            if (now - last_keepalive) >= 5.0:
+                yield ": keepalive\n\n"
+                last_keepalive = now
+
             time.sleep(0.25)
 
     return StreamingResponse(gen(), media_type="text/event-stream")
+
+@app.get("/events/stream/ui")
+def events_stream_ui() -> HTMLResponse:
+    html = """<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title>Events Stream</title>
+    <style>
+      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 16px; }
+      #status { margin-bottom: 12px; }
+      #log { white-space: pre; background: #111; color: #ddd; padding: 12px; border-radius: 8px; height: 70vh; overflow: auto; }
+      .ok { color: #0a0; }
+      .bad { color: #a00; }
+    </style>
+  </head>
+  <body>
+    <div id="status">Connecting…</div>
+    <div id="log"></div>
+    <script>
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+      function log(line) {
+        logEl.textContent += line + "\\n";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+      const es = new EventSource('/events/stream');
+      es.onopen = () => { statusEl.textContent = 'Connected'; statusEl.className = 'ok'; };
+      es.onerror = () => { statusEl.textContent = 'Disconnected / error (see console)'; statusEl.className = 'bad'; };
+      es.onmessage = (evt) => {
+        try {
+          const obj = JSON.parse(evt.data);
+          log(JSON.stringify(obj));
+        } catch(e) {
+          log(evt.data);
+        }
+      };
+      log('Waiting for events…');
+    </script>
+  </body>
+</html>"""
+    return HTMLResponse(html)
 
 
 @app.get("/config")
