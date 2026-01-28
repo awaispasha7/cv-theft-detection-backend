@@ -7,7 +7,7 @@ from typing import Any, Literal
 import yaml
 
 
-DetectorType = Literal["rtdetr"]
+DetectorType = Literal["rtdetr", "yolo11"]
 ReIdType = Literal["osnet_onnx"]
 
 

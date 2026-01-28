@@ -66,33 +66,46 @@ class RtspStream:
         return self._stats
 
     def _run(self) -> None:
-        # Prefer OpenCV; on Windows N it often fails due to missing Media Foundation.
-        try:
-            import cv2  # type: ignore
-
-            return self._run_opencv(cv2)
-        except Exception:
-            pass
-
-        # Fallback: PyAV (FFmpeg) which does not rely on Windows Media Foundation.
+        # Try PyAV first on Windows (more reliable RTSP support)
+        # OpenCV on Windows often has issues with RTSP streams
         try:
             import av  # type: ignore
 
+            print(f"[{self.camera_id}] Using PyAV (FFmpeg) for RTSP ingest...")
             return self._run_pyav(av)
-        except Exception:
+        except Exception as e:
+            print(f"[{self.camera_id}] PyAV failed: {e}, trying OpenCV...")
+
+        # Fallback: OpenCV
+        try:
+            import cv2  # type: ignore
+
+            print(f"[{self.camera_id}] Using OpenCV for RTSP ingest...")
+            return self._run_opencv(cv2)
+        except Exception as e:
+            print(f"[{self.camera_id}] ERROR: Both PyAV and OpenCV failed!")
+            print(f"[{self.camera_id}] Error: {e}")
+            print(f"[{self.camera_id}] Stream will remain idle (API still works but no video)")
             # Keep the thread alive but idle so the API can still boot for config/event testing.
             while not self._stop.is_set():
                 time.sleep(1.0)
             return
 
     def _run_opencv(self, cv2) -> None:
+        print(f"[{self.camera_id}] Connecting to RTSP: {self.rtsp_url}")
         self._cap = cv2.VideoCapture(self.rtsp_url)
         if not self._cap.isOpened():
+            print(f"[{self.camera_id}] Initial connection failed, retrying every 1s...")
             # keep retrying until stopped
+            retry_count = 0
             while not self._stop.is_set():
                 time.sleep(1.0)
+                retry_count += 1
+                if retry_count % 10 == 0:
+                    print(f"[{self.camera_id}] Still trying to connect... (attempt {retry_count})")
                 self._cap = cv2.VideoCapture(self.rtsp_url)
                 if self._cap.isOpened():
+                    print(f"[{self.camera_id}] Connected successfully!")
                     break
 
         emit_interval = 1.0 / float(self.target_fps)
@@ -118,13 +131,17 @@ class RtspStream:
             self._emit_frame(now=now, img=img)
 
     def _run_pyav(self, av) -> None:
+        print(f"[{self.camera_id}] Connecting to RTSP via PyAV: {self.rtsp_url}")
         emit_interval = 1.0 / float(self.target_fps)
         last_emit = 0.0
 
         # Loop so we can reconnect if the camera drops.
+        retry_count = 0
         while not self._stop.is_set():
             container = None
             try:
+                if retry_count > 0:
+                    print(f"[{self.camera_id}] Reconnection attempt #{retry_count}...")
                 container = av.open(
                     self.rtsp_url,
                     options={
@@ -133,10 +150,15 @@ class RtspStream:
                         "stimeout": "5000000",
                     },
                 )
+                print(f"[{self.camera_id}] PyAV connection established!")
                 stream = next((s for s in container.streams if s.type == "video"), None)
                 if stream is None:
+                    print(f"[{self.camera_id}] No video stream found, retrying...")
                     time.sleep(1.0)
+                    retry_count += 1
                     continue
+                
+                print(f"[{self.camera_id}] Video stream found, starting frame decode...")
 
                 for packet in container.demux(stream):
                     if self._stop.is_set():
@@ -159,7 +181,9 @@ class RtspStream:
                         last_emit = now
 
                         self._emit_frame(now=now, img=img)
-            except Exception:
+            except Exception as e:
+                print(f"[{self.camera_id}] PyAV decode error: {e}")
+                retry_count += 1
                 time.sleep(1.0)
             finally:
                 try:

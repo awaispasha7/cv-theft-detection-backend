@@ -92,6 +92,18 @@ If you hit `ImportError: DLL load failed while importing cv2` on Windows N:
 - The system automatically falls back to **PyAV (FFmpeg)** for RTSP ingest
 - No manual intervention needed; just ensure `av` is in `requirements.txt`
 
+## Remote Access (Tailscale)
+
+For secure remote access without exposing your backend to the public internet:
+
+**Quick Setup:**
+1. Install Tailscale: https://tailscale.com/download/windows
+2. Get your Tailscale IP: `tailscale ip -4` (e.g., `100.x.x.x`)
+3. Update Vercel env var: `NEXT_PUBLIC_API_BASE_URL=http://100.x.x.x:8000`
+4. Install Tailscale on admin devices with the same account
+
+📖 **Full guide**: See [`../docs/TAILSCALE_SETUP.md`](../docs/TAILSCALE_SETUP.md)
+
 ## Deployment
 
 For production:
@@ -102,6 +114,7 @@ For production:
 
 ## Next Steps
 
+- [ ] Download/convert RT-DETR and OSNet models
 - [ ] Add WebRTC support (find aiortc version compatible with av==12.3.0)
 - [ ] Integrate SAM 2 for product segmentation (on-demand)
 - [ ] Add MediaPipe Hands for interaction confirmation

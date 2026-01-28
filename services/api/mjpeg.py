@@ -24,6 +24,7 @@ def mjpeg_stream(
     request: Request,
     framehub: FrameHub,
     camera_id: str,
+    fallback_framehub: FrameHub | None = None,
     fps: int = 10,
     quality: int = 80,
 ) -> StreamingResponse:
@@ -37,6 +38,9 @@ def mjpeg_stream(
                 return
 
             lf = framehub.get(camera_id)
+            if lf is None and fallback_framehub is not None:
+                lf = fallback_framehub.get(camera_id)
+
             if lf is None:
                 img = np.zeros((360, 640, 3), dtype=np.uint8)
             else:

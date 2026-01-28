@@ -18,6 +18,7 @@ class CameraStatus:
 class MultiCameraIngest:
     def __init__(self, cameras: list[CameraConfig], runtime: RuntimeConfig):
         self._streams: dict[str, RtspStream] = {}
+        self._started = False
         for c in cameras:
             if not c.enabled:
                 continue
@@ -29,12 +30,21 @@ class MultiCameraIngest:
             )
 
     def start(self) -> None:
+        if self._started:
+            return
         for s in self._streams.values():
             s.start()
+        self._started = True
 
     def stop(self) -> None:
         for s in self._streams.values():
             s.stop()
+        self._started = False
+
+    def is_running(self) -> bool:
+        # Best-effort: treat ingest as running once start() was called.
+        # (Avoids relying on private RtspStream internals.)
+        return self._started
 
     def poll(self, timeout_s: float = 0.01) -> Frame | None:
         # round-robin-ish: iterate streams and return the first available frame

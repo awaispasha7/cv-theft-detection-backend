@@ -65,6 +65,13 @@ class OsNetOnnxReId(ReIdModel):
         self._session = _create_ort_session(onnx_path) if onnx_path else None
         self._gallery: list[_Identity] = []
 
+        # Default preprocessing matches Luxonis OSNet config:
+        # - input: float32, NCHW, RGB, values in 0..255
+        # - normalize: (x - mean) / scale, where scale ~= 255*std
+        # See: backend/models/config.json
+        self._mean = np.array([123.675, 116.28, 103.53], dtype=np.float32)  # RGB
+        self._scale = np.array([58.395, 57.12, 57.375], dtype=np.float32)   # RGB
+
     def link(self, frame: Frame, tracks: list[Track]) -> list[ReIdLink]:
         if self._session is None:
             return []
@@ -123,7 +130,9 @@ class OsNetOnnxReId(ReIdModel):
             return None
 
         resized = resize_bgr(crop, (self.input_w, self.input_h))
-        rgb = resized[:, :, ::-1].astype(np.float32) / 255.0
+        # Luxonis OSNet expects RGB float32 in 0..255 with mean/scale normalization
+        rgb = resized[:, :, ::-1].astype(np.float32)  # BGR -> RGB, keep 0..255
+        rgb = (rgb - self._mean) / self._scale
         inp = np.transpose(rgb, (2, 0, 1))[None, ...]  # 1x3xHxW
 
         in_name = self._session.get_inputs()[0].name
