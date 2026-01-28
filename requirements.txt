@@ -8,6 +8,8 @@ Pillow==11.1.0
 orjson==3.10.15
 httpx==0.28.1
 av==12.3.0
+# WebRTC (optional): aiortc currently conflicts with av==12.x on Windows when pinned incorrectly.
+# We'll add a separate, compatible WebRTC dependency set once versioning is finalized.
 
 # Storage
 SQLAlchemy==2.0.37

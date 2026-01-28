@@ -8,9 +8,9 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi.responses import HTMLResponse
 
 from apps.theft_detection.rules import TheftRules, TheftRulesConfig
 from core.config import load_config
@@ -20,13 +20,24 @@ from core.storage.db import create_db
 from core.storage.redis_state import create_redis
 from core.types import Event, Frame
 from core.runtime.perf import AdaptiveSkipper, PerfBudget, Stopwatch
+from core.runtime.framehub import FrameHub
 from core.vision.detectors.rtdetr import RtDetrDetector
 from core.vision.pipeline import VisionPipeline
 from core.vision.reid.linker import CrossCameraReId, ReIdConfigRuntime, build_reid_model
 from core.vision.trackers.bytetrack import ByteTrackTracker
 
+from services.api.mjpeg import mjpeg_stream
+
 
 CONFIG_PATH = os.environ.get("CONFIG_PATH", str(Path("configs/site.yaml")))
+
+def _cors_origins() -> list[str]:
+    """
+    Comma-separated list, e.g.:
+      CORS_ALLOW_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,https://your-vercel-app.vercel.app
+    """
+    raw = os.environ.get("CORS_ALLOW_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    return [x.strip() for x in raw.split(",") if x.strip()]
 
 
 class AppState:
@@ -73,6 +84,7 @@ class AppState:
         self._skipper = AdaptiveSkipper(
             PerfBudget(target_fps=self.cfg.runtime.target_fps, budget_ms=1000.0 / float(self.cfg.runtime.target_fps))
         )
+        self.framehub = FrameHub()
 
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
@@ -111,6 +123,8 @@ class AppState:
             if frame is None:
                 time.sleep(0.005)
                 continue
+            # Always publish latest frame for viewing (WebRTC/MJPEG), even if we skip processing.
+            self.framehub.set(frame.camera_id, frame.ts_ms, frame.image)
             if not self._skipper.should_process():
                 continue
             sw = Stopwatch()
@@ -172,8 +186,14 @@ class AppState:
 
 
 app = FastAPI(title="CV Platform API")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins(),
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 state = AppState()
-
 
 @app.on_event("startup")
 def _startup() -> None:
@@ -194,6 +214,11 @@ def health() -> dict[str, Any]:
 def camera_status() -> Any:
     return [asdict(s) for s in state.ingest.status()]
 
+@app.get("/cameras/{camera_id}/mjpeg")
+def camera_mjpeg(request: Request, camera_id: str, fps: int = 10, quality: int = 80):
+    # LAN-friendly live preview (debug / operator viewing). For strict low-latency at scale, prefer WebRTC.
+    return mjpeg_stream(request, state.framehub, camera_id=camera_id, fps=fps, quality=quality)
+
 
 @app.get("/events/recent")
 def events_recent(limit: int = 200) -> Any:
@@ -204,6 +229,9 @@ def events_recent(limit: int = 200) -> Any:
 @app.get("/events/stream")
 def events_stream() -> StreamingResponse:
     def gen():
+        # Emit something immediately so the browser/curl doesn't look "stuck".
+        yield f"data: {json.dumps({'type': 'info', 'msg': 'connected'})}\n\n"
+
         last_seq = 0
         last_keepalive = time.time()
         while True:
@@ -214,57 +242,15 @@ def events_stream() -> StreamingResponse:
                     payload = {"seq": seq, **asdict(e)}
                     yield f"data: {json.dumps(payload)}\n\n"
 
-            # keepalive every ~5s so proxies/browsers don't time out
+            # keepalive every ~2s so proxies/browsers don't time out
             now = time.time()
-            if (now - last_keepalive) >= 5.0:
+            if (now - last_keepalive) >= 2.0:
                 yield ": keepalive\n\n"
                 last_keepalive = now
 
             time.sleep(0.25)
 
     return StreamingResponse(gen(), media_type="text/event-stream")
-
-@app.get("/events/stream/ui")
-def events_stream_ui() -> HTMLResponse:
-    html = """<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8"/>
-    <title>Events Stream</title>
-    <style>
-      body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; margin: 16px; }
-      #status { margin-bottom: 12px; }
-      #log { white-space: pre; background: #111; color: #ddd; padding: 12px; border-radius: 8px; height: 70vh; overflow: auto; }
-      .ok { color: #0a0; }
-      .bad { color: #a00; }
-    </style>
-  </head>
-  <body>
-    <div id="status">Connecting…</div>
-    <div id="log"></div>
-    <script>
-      const statusEl = document.getElementById('status');
-      const logEl = document.getElementById('log');
-      function log(line) {
-        logEl.textContent += line + "\\n";
-        logEl.scrollTop = logEl.scrollHeight;
-      }
-      const es = new EventSource('/events/stream');
-      es.onopen = () => { statusEl.textContent = 'Connected'; statusEl.className = 'ok'; };
-      es.onerror = () => { statusEl.textContent = 'Disconnected / error (see console)'; statusEl.className = 'bad'; };
-      es.onmessage = (evt) => {
-        try {
-          const obj = JSON.parse(evt.data);
-          log(JSON.stringify(obj));
-        } catch(e) {
-          log(evt.data);
-        }
-      };
-      log('Waiting for events…');
-    </script>
-  </body>
-</html>"""
-    return HTMLResponse(html)
 
 
 @app.get("/config")
