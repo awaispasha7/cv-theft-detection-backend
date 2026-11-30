@@ -1,0 +1,711 @@
+# Camera wall: every video in ../test-media played as a live camera, each looping on its own length.
+#   $env:CONFIG_PATH="configs\wall.sample.yaml"; .\venv\Scripts\python.exe -m uvicorn services.api.main:app --port 8000
+# Built from configs/samples/*.yaml (zones per video; 006 uses 006_a, the first camera view) plus
+# configs/profiles/tensorrt.yaml (TensorRT, batched detector), as in the accuracy runs.
+# One GPU shares all 18 cameras: each camera gets about one analysed frame per 1-2 s (measured 30 Nov 2026),
+# so boxes and pictures update slowly. To judge detection on a clip, run configs/samples/<video>.yaml alone.
+site: {id: wall, timezone: UTC}
+runtime: {target_fps: 10, max_queue_frames: 5, tensorrt: true}
+storage: {postgres_dsn: 'postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv', redis_url: 'redis://127.0.0.1:6379/0'}
+models:
+  detector:
+    type: rtdetr
+    engine_path: ''
+    onnx_path: models/rtdetr_r50vd_dyn.onnx
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+  reid:
+    type: osnet_onnx
+    onnx_path: models/osnet_x1_0.onnx
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+pose: {onnx_path: models/rtmpose_s_256x192.onnx}
+behavior:
+  bag_class_ids: [24, 26, 28]
+replay: {loop: true, sync: false}
+cameras:
+- id: cam001
+  rtsp_url: ../test-media/Shoplifting001_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: right_rack
+      polygon:
+      - [172, 50]
+      - [215, 40]
+      - [320, 105]
+      - [320, 228]
+      - [210, 228]
+      - [192, 170]
+      - [176, 105]
+    - id: left_island
+      polygon:
+      - [95, 42]
+      - [128, 42]
+      - [165, 120]
+      - [178, 150]
+      - [160, 228]
+      - [30, 228]
+      - [60, 130]
+    exits:
+    - id: aisle_top
+      polygon:
+      - [125, 0]
+      - [205, 0]
+      - [200, 20]
+      - [172, 50]
+      - [135, 50]
+      - [128, 35]
+- id: cam003
+  rtsp_url: ../test-media/Shoplifting003_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: left_counter
+      polygon:
+      - [0, 128]
+      - [150, 92]
+      - [170, 94]
+      - [170, 114]
+      - [58, 164]
+      - [0, 178]
+    - id: right_counter
+      polygon:
+      - [178, 62]
+      - [262, 46]
+      - [266, 100]
+      - [262, 118]
+      - [226, 122]
+      - [180, 104]
+    - id: accessory_stand
+      polygon:
+      - [258, 18]
+      - [294, 18]
+      - [294, 128]
+      - [258, 128]
+    exits:
+    - id: bottom_left
+      polygon:
+      - [0, 222]
+      - [168, 222]
+      - [168, 240]
+      - [0, 240]
+    - id: bottom_right
+      polygon:
+      - [264, 222]
+      - [320, 222]
+      - [320, 240]
+      - [264, 240]
+    staff:
+    - id: behind_left_counter
+      polygon:
+      - [0, 90]
+      - [60, 72]
+      - [120, 58]
+      - [165, 52]
+      - [165, 92]
+      - [150, 92]
+      - [0, 128]
+    - id: behind_right_counter
+      polygon:
+      - [176, 25]
+      - [256, 12]
+      - [262, 46]
+      - [178, 62]
+- id: cam004
+  rtsp_url: ../test-media/Shoplifting004_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: counter_top
+      polygon:
+      - [10, 118]
+      - [230, 93]
+      - [305, 85]
+      - [305, 150]
+      - [250, 162]
+      - [190, 172]
+      - [60, 182]
+      - [10, 186]
+    exits:
+    - id: street_left
+      polygon:
+      - [0, 0]
+      - [75, 0]
+      - [70, 20]
+      - [40, 40]
+      - [40, 110]
+      - [0, 110]
+    checkouts:
+    - id: counter_customer_side
+      polygon:
+      - [40, 70]
+      - [230, 55]
+      - [305, 45]
+      - [305, 105]
+      - [230, 118]
+      - [40, 140]
+    staff:
+    - id: behind_counter
+      polygon:
+      - [40, 184]
+      - [190, 172]
+      - [250, 162]
+      - [305, 150]
+      - [320, 148]
+      - [320, 240]
+      - [40, 240]
+- id: cam005
+  rtsp_url: ../test-media/Shoplifting005_x264.mp4
+  start_offset_s: 10.9
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: left_cabinets
+      polygon:
+      - [32, 0]
+      - [150, 0]
+      - [148, 130]
+      - [132, 185]
+      - [100, 215]
+      - [80, 240]
+      - [32, 240]
+    - id: right_wall
+      polygon:
+      - [240, 0]
+      - [288, 0]
+      - [288, 165]
+      - [268, 155]
+      - [250, 100]
+      - [240, 40]
+    - id: round_table
+      polygon:
+      - [172, 180]
+      - [195, 166]
+      - [222, 168]
+      - [238, 190]
+      - [236, 225]
+      - [215, 240]
+      - [180, 240]
+      - [168, 212]
+    exits:
+    - id: far_end_left
+      polygon:
+      - [150, 25]
+      - [188, 25]
+      - [185, 98]
+      - [150, 104]
+- id: cam006
+  rtsp_url: ../test-media/Shoplifting006_x264.mp4
+  start_offset_s: 0.0
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: showcase
+      polygon:
+      - [240, 90]
+      - [305, 98]
+      - [310, 150]
+      - [280, 200]
+      - [230, 240]
+      - [150, 240]
+      - [175, 200]
+      - [200, 145]
+    exits:
+    - id: street_door
+      polygon:
+      - [0, 0]
+      - [160, 0]
+      - [160, 60]
+      - [140, 105]
+      - [100, 112]
+      - [40, 100]
+      - [0, 90]
+    staff:
+    - id: shopkeeper_seat
+      polygon:
+      - [305, 60]
+      - [320, 60]
+      - [320, 240]
+      - [225, 240]
+      - [280, 195]
+      - [310, 150]
+      - [305, 98]
+- id: cam007
+  rtsp_url: ../test-media/Shoplifting007_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: wall_shelves
+      polygon:
+      - [98, 0]
+      - [212, 0]
+      - [212, 92]
+      - [182, 108]
+      - [100, 116]
+    - id: counter
+      polygon:
+      - [90, 148]
+      - [180, 148]
+      - [200, 168]
+      - [200, 240]
+      - [90, 240]
+    - id: bench_pile
+      polygon:
+      - [182, 94]
+      - [220, 94]
+      - [220, 150]
+      - [208, 165]
+      - [184, 165]
+    exits:
+    - id: right_edge
+      polygon:
+      - [258, 100]
+      - [270, 100]
+      - [270, 240]
+      - [258, 240]
+    staff:
+    - id: left_of_counter
+      polygon:
+      - [50, 60]
+      - [95, 60]
+      - [95, 148]
+      - [90, 240]
+      - [50, 240]
+- id: cam008
+  rtsp_url: ../test-media/Shoplifting008_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: desk_back
+      polygon:
+      - [116, 36]
+      - [206, 36]
+      - [216, 104]
+      - [200, 113]
+      - [134, 120]
+      - [116, 86]
+    - id: desk_front
+      polygon:
+      - [132, 116]
+      - [206, 108]
+      - [246, 136]
+      - [292, 194]
+      - [314, 240]
+      - [178, 240]
+      - [154, 170]
+    - id: wall_shelf
+      polygon:
+      - [0, 0]
+      - [118, 0]
+      - [118, 92]
+      - [60, 100]
+      - [0, 110]
+    - id: right_rack
+      polygon:
+      - [294, 94]
+      - [320, 90]
+      - [320, 190]
+      - [298, 185]
+    exits:
+    - id: top_door
+      polygon:
+      - [192, 0]
+      - [292, 0]
+      - [292, 55]
+      - [276, 96]
+      - [236, 96]
+      - [210, 60]
+      - [192, 34]
+    staff:
+    - id: seller_side
+      polygon:
+      - [10, 100]
+      - [118, 88]
+      - [145, 118]
+      - [160, 170]
+      - [180, 240]
+      - [10, 240]
+    ignore:
+    - id: poster_person
+      polygon:
+      - [298, 24]
+      - [320, 24]
+      - [320, 80]
+      - [298, 80]
+- id: cam009
+  rtsp_url: ../test-media/Shoplifting009_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: counter
+      polygon:
+      - [95, 160]
+      - [180, 140]
+      - [260, 122]
+      - [320, 128]
+      - [320, 240]
+      - [130, 240]
+      - [100, 200]
+    - id: left_cabinet
+      polygon:
+      - [0, 135]
+      - [60, 138]
+      - [100, 158]
+      - [100, 200]
+      - [60, 240]
+      - [0, 240]
+    exits:
+    - id: street_door
+      polygon:
+      - [20, 0]
+      - [175, 0]
+      - [175, 122]
+      - [100, 136]
+      - [20, 112]
+    staff:
+    - id: right_behind_counter
+      polygon:
+      - [185, 40]
+      - [290, 25]
+      - [320, 40]
+      - [320, 128]
+      - [260, 122]
+      - [185, 138]
+- id: cam010
+  rtsp_url: ../test-media/Shoplifting010_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: aisle_right
+      polygon:
+      - [98, 30]
+      - [165, 30]
+      - [165, 240]
+      - [135, 240]
+      - [105, 120]
+    - id: aisle_left
+      polygon:
+      - [40, 20]
+      - [78, 20]
+      - [84, 240]
+      - [45, 240]
+    - id: endcap
+      polygon:
+      - [165, 115]
+      - [265, 105]
+      - [265, 220]
+      - [180, 240]
+      - [165, 240]
+    exits:
+    - id: bottom_left
+      polygon:
+      - [40, 225]
+      - [150, 225]
+      - [150, 240]
+      - [40, 240]
+- id: cam012
+  rtsp_url: ../test-media/Shoplifting012_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: saree_counter
+      polygon:
+      - [120, 184]
+      - [198, 105]
+      - [248, 73]
+      - [300, 54]
+      - [320, 50]
+      - [320, 92]
+      - [293, 100]
+      - [273, 160]
+      - [228, 222]
+      - [210, 240]
+      - [140, 240]
+    exits:
+    - id: top_walkway
+      polygon:
+      - [150, 0]
+      - [320, 0]
+      - [320, 46]
+      - [290, 55]
+      - [250, 71]
+      - [215, 87]
+      - [180, 95]
+      - [160, 80]
+      - [150, 40]
+    staff:
+    - id: salesman_side
+      polygon:
+      - [320, 55]
+      - [290, 62]
+      - [270, 100]
+      - [252, 160]
+      - [212, 222]
+      - [198, 240]
+      - [320, 240]
+- id: cam013
+  rtsp_url: ../test-media/Shoplifting013_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: centre_table
+      polygon:
+      - [118, 100]
+      - [200, 85]
+      - [268, 92]
+      - [275, 115]
+      - [210, 140]
+      - [208, 182]
+      - [143, 182]
+      - [118, 135]
+    - id: left_wall
+      polygon:
+      - [0, 110]
+      - [15, 110]
+      - [40, 240]
+      - [0, 240]
+    exits:
+    - id: right_side
+      polygon:
+      - [290, 140]
+      - [320, 130]
+      - [320, 240]
+      - [275, 240]
+    - id: bottom_edge
+      polygon:
+      - [100, 225]
+      - [275, 225]
+      - [275, 240]
+      - [100, 240]
+    ignore:
+    - id: mannequin_pink
+      polygon:
+      - [96, 62]
+      - [126, 62]
+      - [126, 162]
+      - [96, 162]
+    - id: mannequin_black
+      polygon:
+      - [120, 36]
+      - [162, 36]
+      - [162, 120]
+      - [120, 120]
+    - id: poster_woman
+      polygon:
+      - [195, 30]
+      - [230, 30]
+      - [230, 88]
+      - [195, 88]
+    - id: mannequins_top_right
+      polygon:
+      - [238, 12]
+      - [305, 12]
+      - [305, 72]
+      - [238, 72]
+    - id: mannequins_top_left
+      polygon:
+      - [58, 0]
+      - [128, 0]
+      - [128, 36]
+      - [58, 36]
+- id: cam014
+  rtsp_url: ../test-media/Shoplifting014_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: right_rack
+      polygon:
+      - [225, 25]
+      - [306, 25]
+      - [306, 240]
+      - [245, 240]
+      - [240, 100]
+      - [228, 60]
+    - id: left_table
+      polygon:
+      - [13, 35]
+      - [60, 30]
+      - [78, 60]
+      - [86, 100]
+      - [92, 150]
+      - [122, 170]
+      - [122, 240]
+      - [13, 240]
+    - id: back_rack
+      polygon:
+      - [100, 28]
+      - [168, 28]
+      - [168, 135]
+      - [100, 130]
+    exits:
+    - id: back_aisle
+      polygon:
+      - [170, 25]
+      - [228, 25]
+      - [228, 90]
+      - [170, 90]
+    - id: top_left
+      polygon:
+      - [84, 92]
+      - [112, 92]
+      - [122, 165]
+      - [92, 165]
+    ignore:
+    - id: mannequin_top_left
+      polygon:
+      - [35, 0]
+      - [100, 0]
+      - [100, 70]
+      - [35, 70]
+- id: cam015
+  rtsp_url: ../test-media/Shoplifting015_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: counter
+      polygon:
+      - [82, 158]
+      - [138, 140]
+      - [205, 195]
+      - [245, 240]
+      - [90, 240]
+    - id: box_shelf
+      polygon:
+      - [182, 28]
+      - [320, 20]
+      - [320, 215]
+      - [290, 215]
+      - [185, 150]
+    exits:
+    - id: front_right
+      polygon:
+      - [195, 222]
+      - [320, 222]
+      - [320, 240]
+      - [195, 240]
+- id: cam016
+  rtsp_url: ../test-media/Shoplifting016_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: left_rack
+      polygon:
+      - [0, 0]
+      - [100, 0]
+      - [102, 100]
+      - [85, 160]
+      - [65, 240]
+      - [0, 240]
+    exits:
+    - id: back_aisle
+      polygon:
+      - [105, 0]
+      - [230, 0]
+      - [230, 95]
+      - [105, 95]
+    staff:
+    - id: desk_chair
+      polygon:
+      - [170, 52]
+      - [230, 52]
+      - [230, 150]
+      - [170, 150]
+- id: cam017
+  rtsp_url: ../test-media/Shoplifting017_x264.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: behind_counter
+      polygon:
+      - [55, 60]
+      - [95, 55]
+      - [150, 85]
+      - [235, 135]
+      - [215, 165]
+      - [150, 140]
+      - [100, 125]
+      - [55, 105]
+    - id: candy_rack
+      polygon:
+      - [190, 25]
+      - [250, 20]
+      - [290, 70]
+      - [280, 130]
+      - [240, 135]
+      - [200, 105]
+    exits:
+    - id: back_door
+      polygon:
+      - [60, 0]
+      - [200, 0]
+      - [200, 18]
+      - [60, 18]
+    checkouts:
+    - id: till
+      polygon:
+      - [90, 45]
+      - [175, 30]
+      - [215, 60]
+      - [210, 105]
+      - [150, 95]
+      - [95, 70]
+    staff:
+    - id: behind_counter_floor
+      polygon:
+      - [0, 100]
+      - [55, 105]
+      - [100, 125]
+      - [150, 140]
+      - [215, 165]
+      - [250, 240]
+      - [0, 240]
+- id: cam_table
+  rtsp_url: ../test-media/bottle-detection.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: table
+      polygon:
+      - [0, 60]
+      - [640, 60]
+      - [640, 330]
+      - [0, 330]
+- id: cam_door
+  rtsp_url: ../test-media/people-detection.mp4
+  neighbor_cameras: []
+  rois:
+    exits:
+    - id: door
+      polygon:
+      - [0, 215]
+      - [190, 215]
+      - [150, 330]
+      - [0, 330]
+- id: cam_aisle
+  rtsp_url: ../test-media/store-aisle-detection.mp4
+  neighbor_cameras: []
+  rois:
+    shelves:
+    - id: center_table
+      polygon:
+      - [250, 90]
+      - [430, 90]
+      - [470, 404]
+      - [150, 404]
+    - id: right_shelf
+      polygon:
+      - [430, 0]
+      - [720, 0]
+      - [720, 404]
+      - [610, 404]
+    exits:
+    - id: aisle_end
+      polygon:
+      - [225, 0]
+      - [450, 0]
+      - [450, 90]
+      - [225, 90]

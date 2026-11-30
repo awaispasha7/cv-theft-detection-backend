@@ -101,6 +101,14 @@ def test_file_streams_share_one_timeline_and_loop_together(tmp_path):
     assert pairs >= 24
 
 
+def test_unsynced_files_loop_on_their_own_length(tmp_path):
+    cams, _ = _cams(tmp_path)  # a: 1.5 s after its offset, b: 1.2 s
+    synced = MultiCameraIngest(cams, RT, {"loop": True})
+    free = MultiCameraIngest(cams, RT, {"loop": True, "sync": False})
+    assert [round(synced._streams[c].period_s, 2) for c in "ab"] == [1.5, 1.5]
+    assert [round(free._streams[c].period_s, 2) for c in "ab"] == [1.5, 1.2]
+
+
 def test_without_loop_streams_finish(tmp_path):
     cams, _ = _cams(tmp_path)
     ing = MultiCameraIngest(cams, RT, {"speed": 2, "loop": False, "start_ms": 0})

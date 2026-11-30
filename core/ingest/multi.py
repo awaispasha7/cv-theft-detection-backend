@@ -23,9 +23,17 @@ class MultiCameraIngest:
         self._gather_s = 0.5 / max(1, runtime.target_fps)  # poll_batch waits this long for the other cameras
         self._emitted: dict[str, tuple[int, float]] = {}  # camera -> (frames emitted, when that count last changed)
         files = [c for c in cameras if c.enabled and c.is_file]
-        # One clock for all file cameras; with `loop` they all restart after the longest one.
-        self._clock = ReplayClock(**(replay or {}))
-        period_s = max((duration_s(c.rtsp_url) - c.start_offset_s for c in files), default=0.0)
+        # One clock for all file cameras; with `loop` they all restart after the longest one, unless
+        # `replay: {sync: false}`: then each file loops on its own length (unrelated clips on a camera wall).
+        replay = dict(replay or {})
+        sync = bool(replay.pop("sync", True))
+        self._clock = ReplayClock(**replay)
+        length_s = {c.id: duration_s(c.rtsp_url) - c.start_offset_s for c in files}
+        period_s = max(length_s.values(), default=0.0)
+        if not sync:
+            for cid, s in length_s.items():
+                if s <= 0:
+                    print(f"[{cid}] WARNING: no playable length (unreadable file or offset past its end): it stays dark")
         for c in cameras:
             if not c.enabled:
                 continue
@@ -37,7 +45,7 @@ class MultiCameraIngest:
                     target_fps=runtime.target_fps,
                     max_queue_frames=runtime.max_queue_frames,
                     clock=self._clock,
-                    period_s=period_s,
+                    period_s=period_s if sync else length_s[c.id],
                 )
             else:
                 self._streams[c.id] = RtspStream(

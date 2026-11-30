@@ -92,6 +92,26 @@ def test_alerts_recent_is_newest_first(client, monkeypatch):
     assert len(client.get("/alerts/recent?limit=2").json()) == 2
 
 
+def test_snapshot_is_the_latest_annotated_frame_else_raw_else_404(client, monkeypatch):
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    import services.api.main as main
+
+    _serve(main, monkeypatch, None)
+    assert client.get("/cameras/cam1/snapshot.jpg").status_code == 404
+    main._state.framehub.set("cam1", 1, np.zeros((24, 32, 3), np.uint8))  # raw only: black
+    r = client.get("/cameras/cam1/snapshot.jpg")
+    assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+    assert Image.open(io.BytesIO(r.content)).size == (32, 24)
+    main._state.ann_framehub.set("cam1", 2, np.full((24, 32, 3), 255, np.uint8))  # annotated wins: white
+    px = np.asarray(Image.open(io.BytesIO(client.get("/cameras/cam1/snapshot.jpg").content)))
+    assert px.mean() > 200
+    assert client.get("/cameras/cam1/snapshot.jpg", headers={"Authorization": ""}).status_code == 401
+
+
 def test_alerts_recent_is_empty_without_a_processor(client, monkeypatch):
     import services.api.main as main
 

@@ -19,7 +19,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from core.alerts.evidence import EvidenceConfig, EvidenceRecorder
@@ -32,7 +32,7 @@ from core.runtime.perf import Stopwatch
 from core.runtime.framehub import FrameHub
 from core.runtime.processor import Processor
 
-from services.api.mjpeg import mjpeg_stream
+from services.api.mjpeg import _encode_jpeg_bgr, mjpeg_stream
 from services.api.annotate import draw_tracks_bgr
 
 
@@ -453,6 +453,18 @@ def camera_mjpeg(request: Request, camera_id: str, fps: int = Query(10, ge=1, le
             quality=quality,
         )
     return mjpeg_stream(request, state.framehub, camera_id=camera_id, fps=fps, quality=quality)
+
+
+@app.get("/cameras/{camera_id}/snapshot.jpg", dependencies=AUTH)
+def camera_snapshot(camera_id: str, quality: int = Query(70, ge=1, le=100)) -> Response:
+    # One JPEG of the latest frame (annotated if ready). Wall tiles poll this: a browser keeps only ~6
+    # connections per host open, so more than a few MJPEG streams at once stall.
+    state = get_state()
+    state.start()
+    lf = state.ann_framehub.get(camera_id) or state.framehub.get(camera_id)
+    if lf is None:
+        raise HTTPException(404, "no frame yet")
+    return Response(_encode_jpeg_bgr(lf.image, quality), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/debug/tracks/{camera_id}", dependencies=AUTH)
