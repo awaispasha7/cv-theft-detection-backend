@@ -11,11 +11,10 @@ Nothing was trained beyond short speed tests. Nothing is committed.
 - **No public set has a "conceal" label.** Concealment, paying and real theft must come from clips acted and
   recorded in your shop.
 - **Model to try: S3D** (small video-action model, 8 million weights) on a 112x112 cut-out around each person,
-  16 frames over 4 seconds. It is fast and small, but the quick check below is weak: a trained model must
-  prove itself before it is used.
-- **Training time:** about 1 hour of GPU time (MEVA alone: under 30 min), plus evaluation; with RetailAction only
-  after the compressed store is built (section 3). Training was
-  **not** started: it needs your OK.
+  16 frames over 4 seconds. **Trained on 30 Nov 2026:** test score 0.62 for people at least 60 px tall
+  (0.53 for all), up from 0.35 before training (section 2). Not yet used by the live system.
+- **Training time:** measured 22 min for 15 passes, plus 28 min once to cut out the person clips; with
+  RetailAction only after the compressed store is built (section 3).
 - **Qwen3-VL-4B** stays an offline check you run on finished alerts. It is too slow and too unproven to hide
   live alerts.
 
@@ -44,10 +43,12 @@ Training samples made from 156 of the 157 clips (one is filmed upright and was l
 | put back | 3,323 | 677 | 419 |
 | hand over | 1,240 | 374 | 411 |
 | pay | 76 | 50 | 60 |
-| normal | 7,617 | 2,019 | 1,622 |
+| normal | 7,749 | 2,050 | 1,646 |
 | theft | 1 | 0 | 4 (too few: not trained) |
 | conceal | 0 | 0 | 0 |
 
+- "Normal" leaves out moments where the same person is labelled doing an action under another track number
+  (MEVA gives each action its own short track; 18,414 such candidate windows dropped, index of 30 Nov 2026).
 - Split by recording date, so no clip is in two sets: **train** 5, 7, 9 and 11 March 2018, **validation**
   12 March, **test** 13 and 15 March. Our 18 sample videos are not in any of them. The same actors and cameras
   appear in train and test, on different days, so the test score looks a little cleaner than it is.
@@ -85,8 +86,22 @@ pick up, put back, hand over and pay only about 1 in 3. An earlier, higher score
 the model see how long each action lasted, which the live camera cannot know. The independent review caught
 it and the check was redone.
 
-What this means: the ready-made model barely tells these actions apart in tiny pictures. Real training may
-help, but only a test after training can show it. Your own shop clips matter more than more public data.
+What this meant: the ready-made model barely told these actions apart in tiny pictures.
+
+**After training (30 Nov 2026):** S3D 112 px, 4 s, 320x240-like picture, 15 passes, best pass chosen on
+validation (pass 9), then ONE test run. Model: `runs/behavior/s3d_lowres_4s_r9/best.pt`.
+
+| | Validation (12 March) | Test (13 + 15 March, one run) |
+|---|---|---|
+| People >= 60 px | 0.49 | **0.62** |
+| All people | 0.47 | 0.53 |
+| People under 40 px / 40-60 px | | 0.43 / 0.44 |
+
+Test, people >= 60 px, share of each action found: pick up 57 %, put back 59 %, hand over 65 %, pay 59 %,
+normal 85 %. Pay is unreliable: only 76 training examples, it found none on validation, and on test only 1 in 4
+"pay" answers was right. The test scored higher than validation partly because the test days have more large
+people; with this few examples, scores move by several points. MEVA is not a shop, so the score on your cameras
+will differ. Your own shop clips matter more than more public data.
 
 | | S3D 112 px |
 |---|---|
@@ -98,27 +113,25 @@ help, but only a test after training can show it. Your own shop clips matter mor
 
 | Data | Training clips | 15 passes | 30 passes |
 |---|---|---|---|
-| MEVA | 15,693 | 13 min | 27 min |
+| MEVA | 15,825 | 13 min | 27 min |
 | + RetailAction | ~32,900 | 28 min | 56 min |
 | + 2,000 clips from your shop | ~34,900 | 30 min | 59 min |
 
-This needs the person cut-outs prepared once and kept on disk (MEVA: 11.9 GB, roughly 20-40 minutes, an estimate, not measured).
+Measured on 30 Nov with the computer also running other programs: 15 passes took 22 min (1.2-2.5 min per pass
+including the check). This needs the person cut-outs prepared once and kept on disk (MEVA: 12 GB in
+`D:\CV-Theft-Detection\datasets\behavior_tubes`, 28 min measured).
 Without that, training is 10-20x slower (5-21 hours). With RetailAction the store would be about 20 GB: then
 we store the cut-outs compressed (a small change, not built).
 
 ## 4. What we need from you
 
-1. **OK to commit** the work of this round.
-2. **Change the DVR password.** The old one is in the git history (commit `89dcd12`).
-3. **API key:** set `API_TOKEN`, or read `data/api_token.txt` after the first start, and type it once in the
+1. **API key:** set `API_TOKEN`, or read `data/api_token.txt` after the first start, and type it once in the
    dashboard.
-4. **Your shop clips** (most important): acted conceal (pocket, bag, clothes), hand-over and pay scenes, plus
+2. **Your shop clips** (most important): acted conceal (pocket, bag, clothes), hand-over and pay scenes, plus
    normal shopping, from the real cameras. No public set has these.
-5. **RetailAction:** accept its licence if you want it (we will then download it, 32 GB).
-6. **PoseLift:** e-mail invent@charlotte.edu about product use, if you want pose data with concealment.
-7. **Kinetics weights:** accept the unclear licence, or ask for the pose model instead.
-8. **OK to train** (about 1 hour of GPU time, plus evaluation; see the top of this page).
-9. **Disk:** D: has about 39 GB free. You can delete the research folder `D:\CV-Theft-Detection\research\`
-   except `hf_cache\hub\models--Qwen--Qwen3-VL-4B-Instruct` and `torch_home` (the Kinetics weights training starts from), which gains 13 GB.
+3. **RetailAction:** accept its licence if you want it (we will then download it, 32 GB).
+4. **PoseLift:** e-mail invent@charlotte.edu about product use, if you want pose data with concealment.
+5. **Kinetics weights:** accept the unclear licence before the trained model goes into the product, or ask for
+   the pose model instead.
 
 Technical details: `training/behavior/README.md`.

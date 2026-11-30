@@ -99,7 +99,7 @@ depend on the window length or the crop rule):
 - Use the tube cache: decoding the 960x540 files with a seek per sample tops out at ~14-20 clips/s on the
   6-core CPU, 10-20x slower than training from the cache (a cached DataLoader gives ~1,800 clips/s).
 - Cache size: 602,240 bytes per tube at 112 px (1.23 MB at 160). Full index, lowres, 112 px, train + val
-  (15,693 + 3,977 tubes): 11.85 GB - just under the 12 GB cap; both modes or 160 px do not fit (the fill
+  (15,825 + 4,008 tubes, index of 30 Nov 2026): 12 GB measured - at the 12 GB cap; both modes or 160 px do not fit (the fill
   command refuses). Delete the cache folder after an index rebuild (file names hash the box files anyway).
 - `--workers 4` (default): each worker process commits ~1.2 GB (torch import); with 6 train + 6 eval workers
   Windows ran out of commit (32 GB RAM + 5 GB page file, ~10 GB free with the desktop apps open), so
@@ -110,11 +110,11 @@ depend on the window length or the crop rule):
 
 hours = examples x epochs / clips-per-s / 3600, with the measured end-to-end clips/s above (cache; evaluation
 and the first epoch's ~30 s worker start not included; the live pipeline sharing the GPU would slow it further,
-not measured). Full index train: 15,693 tubes after the skip rule; RetailAction train 17,222 (`rd-report.md`).
+not measured). Full index train: 15,825 tubes after the skip rule; RetailAction train 17,222.
 
 | train examples | **S3D 112 b64 (293.7 c/s)** 15 / 30 epochs | **S3D 112 b48 (294.0 c/s)** | S3D 160 b32 (145.0) | S3D 160 b24 (142.9) | R(2+1)D b20 (55.6) | R(2+1)D b12 (54.0) | no cache (14.0) |
 |---|---|---|---|---|---|---|---|
-| (a) full MEVA index, 15,693 | 0.22 / 0.45 h | 0.22 / 0.44 h | 0.45 / 0.90 h | 0.46 / 0.92 h | 1.18 / 2.35 h | 1.21 / 2.42 h | 4.67 / 9.34 h |
+| (a) full MEVA index, 15,825 | 0.22 / 0.45 h | 0.22 / 0.44 h | 0.45 / 0.90 h | 0.46 / 0.92 h | 1.18 / 2.35 h | 1.21 / 2.42 h | 4.67 / 9.34 h |
 | (b) + RetailAction, 32,915 | 0.47 / 0.93 h | 0.47 / 0.93 h | 0.95 / 1.89 h | 0.96 / 1.92 h | 2.47 / 4.93 h | 2.54 / 5.08 h | 9.80 / 19.59 h |
 | (c) + 2,000 owner clips, 34,915 | 0.50 / 0.99 h | 0.49 / 0.99 h | 1.00 / 2.01 h | 1.02 / 2.04 h | 2.62 / 5.23 h | 2.69 / 5.39 h | 10.39 / 20.78 h |
 

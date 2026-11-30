@@ -6,7 +6,7 @@
 #   On 320x240 CCTV 49 % of wrists passed the 0.3 gate instead of 35 %, and there were fewer false alerts.
 #   To get the old behaviour back: pose: {low_res_h: 0}
 #
-# Tried and left out, because they did not help across clips (numbers in task-17-report.md):
+# Tried and left out, because they did not help across clips:
 #   shelf_change.cell_px: 16. It saw more true takes on the tuning clips, but on the held-out clips it gave
 #     4 more false alerts and 60 % more false picks.
 #   models.detector.classes.product: []. No effect: no product was ever tracked off a shelf at 320x240.
