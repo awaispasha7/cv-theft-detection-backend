@@ -32,7 +32,7 @@ from training.behavior import tubes as T  # noqa: E402
 MODES = ("full", "lowres")
 NETS = "s3d@112,s3d@160,r2plus1d_18@112"
 WDS = (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)  # L2 on the head, chosen per net x mode on VAL
-OUT = os.path.join(ROOT, ".superpowers", "sdd", "ROUND8", "p")
+OUT = os.path.join(ROOT, "runs", "behavior", "probe")
 CODE = [os.path.join(ROOT, "training", "behavior", f) for f in ("tubes.py", "train.py", "probe.py", "build_index.py")]
 
 

@@ -40,7 +40,7 @@ Zones besides `shelves`, `exits` and `checkouts` (same format, under `cameras[].
   cover that band (003's zones do not, and catch nobody).
 - `ignore`: things that look like a person but are not (mannequins, posters, hanging clothes). Drawn
   for later use; the pipeline does not read it (dropping person boxes there gave no gain on the
-  tuning clips: `.superpowers/sdd/ACCURACY/i1-report.md`).
+  tuning clips).
 
 ## Run everything
 

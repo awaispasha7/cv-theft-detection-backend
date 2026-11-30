@@ -173,8 +173,6 @@ trained on.
 | MERL Shopping | 106 staged overhead videos; reach to / retract from shelf | non-commercial (no) | https://merl.com/research/license/MERL_Shopping_Dataset |
 | NTU RGB+D 120 | lab videos; put into bag, reach into pocket, give object | academic only, sign-up (no) | https://rose1.ntu.edu.sg/dataset/actionRecognition/ |
 
-Full list with sizes and notes: `.superpowers/sdd/ACCURACY/r2-datasets.md`.
-
 ## Next steps
 
 1. **Send footage from your own cameras:** 2-5 normal trading days per camera, plus acted scenes
@@ -241,4 +239,4 @@ From the `cv-theft-detection-backend` folder:
     ./venv/Scripts/python.exe scripts/batch_offline.py --media ../test-media --configs configs/samples --out data/batch/acc_final --profile configs/profiles/tensorrt.yaml
 
 For "before", use a copy of the profile with the line `behavior: {staff_s: 0, min_person_h: 0}` and
-`--out data/batch/acc_base`. The scripts and the eye-check files are in `.superpowers/sdd/ACCURACY/e/`.
+`--out data/batch/acc_base`.

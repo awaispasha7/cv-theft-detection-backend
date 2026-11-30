@@ -53,7 +53,7 @@ central 2 s slots farther than 0.5 s from any box is skipped (the same samples f
 by 240/540 (people as tall as on a 320x240 camera) + JPEG quality 40, then crop and resize up. Classes: pickup,
 putback, handover, pay, normal (`theft` rows are excluded).
 Frozen choice of the feasibility check (round 8 fix 1, on VAL, full index): **S3D, 112 px, 4 s window, lowres**;
-the other settings were within noise (see `.superpowers/sdd/ROUND8/p-report.md`, Fix round 1).
+the other settings were within noise.
 
 ```
 # 1. tube cache (decode once; 1.23 MB per tube at 160 px, 602 KB at 112; decoding tops out at ~14-20 tubes/s).
