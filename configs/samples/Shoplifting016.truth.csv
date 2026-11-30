@@ -1,0 +1,8 @@
+time_s,type,camera,note
+15.5,reach,cam016,woman reaches the lower left rack (11-15.5 s); reach times are when the hand leaves
+21.0,reach,cam016,reaches the lower rack (19.5-21 s) and pulls out a boxed Dell laptop
+21.0,pick,cam016,laptop box leaves the rack
+23.0,concealment_suspected,cam016,bends and hides the box under her sari at the legs/waist (22.5-23.3 s)
+24.5,reach,cam016,pushes the remaining boxes together to close the gap (23.5-24.5 s)
+31.5,reach,cam016,bends to the bottom shelf again (29-31.5 s); no take visible
+35.5,exit_risk,cam016,walks out at the back of the aisle past the chair with the hidden box

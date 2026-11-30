@@ -1,0 +1,63 @@
+# Shoplifting008 (public CCTV sample, 320x240, 298 s): sales desk of a small phone/electronics shop,
+# seller on the left, customers on the right, shop door at the top right. While the seller is away a
+# man in a grey striped shirt standing in the doorway reaches over the monitor, takes a mobile phone
+# off the paper stack (~173 s) and walks out at the top (~185 s). Zones drawn for Task 15.
+# Staff: one seller in a blue/white striped shirt, seated on the teal chair left of the desk.
+site:
+  id: "sample_008"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam008"
+    rtsp_url: "../test-media/Shoplifting008_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "desk_back"      # back of the desk beside the monitor: paper stack (the phone), tape, small goods
+          polygon: [[116,36],[206,36],[216,104],[200,113],[134,120],[116,86]]
+        - id: "desk_front"     # sales surface where the seller lays out boxes for the customers
+          polygon: [[132,116],[206,108],[246,136],[292,194],[314,240],[178,240],[154,170]]
+        - id: "wall_shelf"     # jars and boxes behind the seller (staff side only)
+          polygon: [[0,0],[118,0],[118,92],[60,100],[0,110]]
+        - id: "right_rack"     # small boxed goods on the right wall, customer side
+          polygon: [[294,94],[320,90],[320,190],[298,185]]
+      exits:
+        - id: "top_door"       # shop door behind the seated customers; people stand in it before leaving
+          polygon: [[192,0],[292,0],[292,55],[276,96],[236,96],[210,60],[192,34]]
+      staff:
+        - id: "seller_side"     # left of the desk: the seller's chair, in front of the staff-only wall shelf
+          polygon: [[10,100],[118,88],[145,118],[160,170],[180,240],[10,240]]
+      ignore:
+        - id: "poster_person"   # printed figure on the blue poster at the top right (customers stand in front of it at times)
+          polygon: [[298,24],[320,24],[320,80],[298,80]]

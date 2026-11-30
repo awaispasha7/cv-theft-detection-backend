@@ -3,6 +3,7 @@ uvicorn[standard]==0.34.0
 pydantic==2.10.6
 PyYAML==6.0.2
 numpy==2.2.2
+scipy==1.17.1          # one-to-one matching in the tracker, person re-identification and the scorer
 opencv-python==4.10.0.84
 Pillow==11.1.0
 orjson==3.10.15
@@ -17,7 +18,10 @@ psycopg2-binary==2.9.10
 redis==5.2.1
 
 # ML runtimes (optional at install-time depending on environment)
-onnxruntime-gpu==1.20.1 ; platform_system != "Darwin"
-onnxruntime==1.20.1
+# 1.20.1 was removed from PyPI. 1.26.0 is the last CUDA 12 build; the extras pull the
+# CUDA/cuDNN DLLs from pip so no system CUDA toolkit is needed.
+# The CPU wheel is macOS-only: installing both on one machine overwrites the GPU build.
+onnxruntime-gpu[cuda,cudnn]==1.26.0 ; platform_system != "Darwin"
+onnxruntime==1.26.0 ; platform_system == "Darwin"
 
 

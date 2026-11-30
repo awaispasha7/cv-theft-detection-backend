@@ -1,0 +1,55 @@
+# Shoplifting001 (public CCTV sample, 320x240, 145 s, one fixed view): electronics/accessories aisle seen
+# from above. Two men (orange shirt, white shirt) browse the right-hand rack from ~13 s; the white-shirt
+# man pushes a flat item under his T-shirt at ~61 s, both walk out at the top of the aisle (~66 / ~77 s).
+# Zones drawn for Task 15.
+# Staff: none seen (self-service aisle, no counter in view).
+site:
+  id: "sample_001"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam001"
+    rtsp_url: "../test-media/Shoplifting001_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "right_rack"     # pegboard wall + low black display; the take is at the low display
+          polygon: [[172,50],[215,40],[320,105],[320,228],[210,228],[192,170],[176,105]]
+        - id: "left_island"    # white island with laptop/tablet displays
+          polygon: [[95,42],[128,42],[165,120],[178,150],[160,228],[30,228],[60,130]]
+      exits:
+        - id: "aisle_top"      # both men leave at the far (top) end of the aisle
+          polygon: [[125,0],[205,0],[200,20],[172,50],[135,50],[128,35]]
+      # staff: none visible
+      # ignore: none visible

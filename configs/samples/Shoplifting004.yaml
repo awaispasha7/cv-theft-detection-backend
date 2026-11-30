@@ -1,0 +1,60 @@
+# Shoplifting004 (public CCTV sample, 320x240, 222 s, one fixed top-down view): a sales counter with a
+# cash drawer; the clerk sits at the bottom right, customers stand at the top. An old bald customer
+# handles small goods with the clerk for minutes (a sale). No take from the counter is visible; the
+# likely crime is pickpocketing of that customer (man in a white shawl pressed against him 69-163 s,
+# leaves left at ~165 s), which is not visible and not a shelf take. Used as a no-theft clip.
+# Zones drawn for Task 15.
+# Staff: the clerk in a light shirt seated at the bottom right and a person in white at the cash drawer (bottom centre).
+site:
+  id: "sample_004"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam004"
+    rtsp_url: "../test-media/Shoplifting004_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "counter_top"    # goods, notepad, calculator and ledger lie here
+          polygon: [[10,118],[230,93],[305,85],[305,150],[250,162],[190,172],[60,182],[10,186]]
+      exits:
+        - id: "street_left"    # customers come and go over the floor at the top left
+          polygon: [[0,0],[75,0],[70,20],[40,40],[40,110],[0,110]]
+      checkouts:
+        - id: "counter_customer_side"  # customers stand here; their boxes end at the counter edge
+          polygon: [[40,70],[230,55],[305,45],[305,105],[230,118],[40,140]]
+      staff:
+        - id: "behind_counter"  # staff side below the counter: clerk seat and cash drawer
+          polygon: [[40,184],[190,172],[250,162],[305,150],[320,148],[320,240],[40,240]]
+      # ignore: none visible

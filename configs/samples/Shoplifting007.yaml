@@ -1,0 +1,60 @@
+# Shoplifting007 (public CCTV sample, 320x240 with black side bars, picture x 50-270, 171 s, one fixed view):
+# sari/suit shop, "CAM 4". Two women (yellow kurta; white sleeveless kurta + red dupatta with a large beige
+# bag) sit on the bench and are shown clothes over the counter. When the shopkeeper walks off (150 s) the
+# woman with the beige bag pushes something into it (149.9-150.9 s, item not resolvable). The clip ends
+# before they leave. Zones drawn for Task 15.
+# Staff: the shopkeeper in a green kurta stands left of the counter (leaves through the top-left door at times).
+site:
+  id: "sample_007"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam007"
+    rtsp_url: "../test-media/Shoplifting007_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "wall_shelves"   # folded clothes on the back wall (two columns)
+          polygon: [[98,0],[212,0],[212,92],[182,108],[100,116]]
+        - id: "counter"        # low counter at the bottom where the shopkeeper spreads the clothes
+          polygon: [[90,148],[180,148],[200,168],[200,240],[90,240]]
+        - id: "bench_pile"     # clothes piled on the left end of the customers' bench
+          polygon: [[182,94],[220,94],[220,150],[208,165],[184,165]]
+      exits:
+        - id: "right_edge"     # customers walk off the picture's right edge past the bench (35 s, back ~92 s)
+          polygon: [[258,100],[270,100],[270,240],[258,240]]
+      staff:
+        - id: "left_of_counter"  # shopkeeper's side of the counter, below the back door at the top left
+          polygon: [[50,60],[95,60],[95,148],[90,240],[50,240]]
+      # ignore: none visible

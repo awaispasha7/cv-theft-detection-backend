@@ -3,17 +3,17 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: cv
-      POSTGRES_PASSWORD: cv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cv}
       POSTGRES_DB: cv
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
   redis:
     image: redis:7
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data

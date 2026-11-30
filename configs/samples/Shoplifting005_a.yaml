@@ -1,0 +1,64 @@
+# Shoplifting005_a (public CCTV sample, 320x240, edited multi-camera clip; this is the display-aisle camera,
+# 10.9-60.1 s of the file, pillarboxed: picture only at x 32-288). Camera shop: glass cabinets on the left,
+# wall shelves on the right, round table at the bottom. A man in a black jacket with a fur hood comes back
+# from out of view with a dark item (11.3 s of the segment), hands it to a man in a green parka (14.3 s),
+# who hides it inside his jacket and zips up; the green parka leaves behind the left cabinets at the far
+# end (45.6 s), the black jacket follows at the end of the segment. The take itself is not in view.
+# Zones drawn for Task 15.
+# Staff: none seen (display aisle, no counter in view).
+site:
+  id: "sample_005_a"
+  timezone: "UTC"
+
+offline:
+  seconds: 49.2
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam005"
+    rtsp_url: "../test-media/Shoplifting005_x264.mp4"
+    start_offset_s: 10.9
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "left_cabinets"  # glass-fronted camera cabinets
+          polygon: [[32,0],[150,0],[148,130],[132,185],[100,215],[80,240],[32,240]]
+        - id: "right_wall"     # open wall shelves
+          polygon: [[240,0],[288,0],[288,165],[268,155],[250,100],[240,40]]
+        - id: "round_table"    # display table with a boxed item and a card
+          polygon: [[172,180],[195,166],[222,168],[238,190],[236,225],[215,240],[180,240],[168,212]]
+      exits:
+        - id: "far_end_left"   # the way to the entrance: people pass behind the left cabinets here
+          polygon: [[150,25],[188,25],[185,98],[150,104]]
+      # staff: none visible
+      # ignore: none visible

@@ -1,0 +1,55 @@
+# Shoplifting015 (public CCTV sample, 320x240, 75 s): electronics shop. A man in a white shirt loiters at
+# the box shelves, leaves, comes back at ~67 s, takes a small item off the sales counter (~70 s), puts his
+# hand in his front pocket and walks out at the bottom right. Zones drawn for Task 12. The counter holds
+# papers and a calculator but no visible till, so it is a shelf zone (items are taken from it), not a checkout.
+# Staff: none clearly seen (the staff side of the sales counter is out of view).
+site:
+  id: "sample_015"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam015"
+    rtsp_url: "../test-media/Shoplifting015_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "counter"        # sales counter top in the foreground: the take is here
+          polygon: [[82,158],[138,140],[205,195],[245,240],[90,240]]
+        - id: "box_shelf"      # boxed appliances on the right wall
+          polygon: [[182,28],[320,20],[320,215],[290,215],[185,150]]
+      exits:
+        - id: "front_right"    # he walks out of view at the bottom right (twice)
+          polygon: [[195,222],[320,222],[320,240],[195,240]]
+      # staff: none visible
+      # ignore: none visible

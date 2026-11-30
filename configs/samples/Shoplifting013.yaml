@@ -1,0 +1,66 @@
+# Shoplifting013 (public CCTV sample, 320x240, 67 s): clothing store, a group of four or five women
+# sweeps clothes off the centre table and the left wall shelf into shopping bags and leaves towards the
+# bottom right. Zones drawn for Task 12.
+# Staff: none seen (no counter or till in view).
+site:
+  id: "sample_013"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam013"
+    rtsp_url: "../test-media/Shoplifting013_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "centre_table"   # table top with trays + the low bench under it (pink stack)
+          polygon: [[118,100],[200,85],[268,92],[275,115],[210,140],[208,182],[143,182],[118,135]]
+        - id: "left_wall"      # low wall shelves along the left edge
+          polygon: [[0,110],[15,110],[40,240],[0,240]]
+      exits:
+        - id: "right_side"     # the group leaves past the blue door frame at the bottom right
+          polygon: [[290,140],[320,130],[320,240],[275,240]]
+        - id: "bottom_edge"    # ... and towards the camera
+          polygon: [[100,225],[275,225],[275,240],[100,240]]
+      # staff: none visible
+      ignore:
+        - id: "mannequin_pink"     # standing mannequin in a pink top left of the centre table
+          polygon: [[96,62],[126,62],[126,162],[96,162]]
+        - id: "mannequin_black"    # mannequin dressed in black at the far end of the centre table
+          polygon: [[120,36],[162,36],[162,120],[120,120]]
+        - id: "poster_woman"       # standing poster of a woman behind the table
+          polygon: [[195,30],[230,30],[230,88],[195,88]]
+        - id: "mannequins_top_right"  # two dressed torsos (grey, pink) on the back wall display
+          polygon: [[238,12],[305,12],[305,72],[238,72]]
+        - id: "mannequins_top_left"   # mannequin legs / dressed forms on the back display
+          polygon: [[58,0],[128,0],[128,36],[58,36]]

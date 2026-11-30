@@ -1,0 +1,9 @@
+# Optional: the offline second opinion (scripts/second_opinion.py), on top of requirements.txt. No accelerate needed:
+# the script quantises the model to 4 bit itself. Model: Qwen/Qwen3-VL-4B-Instruct (Apache-2.0, 8.9 GB download, read
+# from the Hugging Face cache in HF_HOME; about 3 GB of GPU memory in 4 bit). Verified on Windows 11, Python 3.11,
+# RTX 3060 Ti:  pip install -r requirements.txt -r requirements-vlm.txt
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126   # the model's fast image processor
+transformers==5.24.1
+bitsandbytes==0.50.2

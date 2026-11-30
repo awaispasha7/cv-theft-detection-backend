@@ -1,0 +1,5 @@
+# Speed profile for scripts/batch_offline.py --profile: TensorRT + the batched detector model.
+# The sample configs use the plain GPU model so that they run on a machine without TensorRT;
+# this profile is merged over each of them. The first run builds the engine (about 1 minute).
+runtime: {tensorrt: true}
+models: {detector: {onnx_path: "models/rtdetr_r50vd_dyn.onnx"}}

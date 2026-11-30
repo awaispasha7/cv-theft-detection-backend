@@ -1,0 +1,57 @@
+# Shoplifting010 (public CCTV sample, 320x240, 91 s): supermarket aisles. A girl carrying a backpack in
+# front of her takes an item off the shelf of the left aisle (~25 s), puts it in the backpack and walks
+# out at the bottom; she comes back and leaves again at ~83 s. A half-visible person at the bottom edge
+# keeps reaching into the Pringles end cap. Zones drawn for Task 12.
+# Staff: none in a staff-only place (a person in a yellow shirt, perhaps stocking shelves, kneels at the right edge most of the clip).
+site:
+  id: "sample_010"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam010"
+    rtsp_url: "../test-media/Shoplifting010_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "aisle_right"    # brown/orange shelving on the right of the left aisle: the take is here
+          polygon: [[98,30],[165,30],[165,240],[135,240],[105,120]]
+        - id: "aisle_left"     # shelving on the left of the left aisle
+          polygon: [[40,20],[78,20],[84,240],[45,240]]
+        - id: "endcap"         # Pringles end cap
+          polygon: [[165,115],[265,105],[265,220],[180,240],[165,240]]
+      exits:
+        - id: "bottom_left"    # she walks out of view at the bottom of the left aisle
+          polygon: [[40,225],[150,225],[150,240],[40,240]]
+      # staff: none visible
+      # ignore: none visible

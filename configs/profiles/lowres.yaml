@@ -1,0 +1,16 @@
+# Low-resolution profile (Task 17): sections merged over a site config (batch_offline.py --profile ...).
+#
+# It is empty on purpose. The one measured gain is already automatic, per camera, in core/vision/pose/rtmpose.py:
+#   pose.low_res_h: 720        frames with fewer lines than this get ...
+#   pose.low_res_padding: 1.75 ... a wider pose crop around each person (the model's own 1.25 otherwise).
+#   On 320x240 CCTV 49 % of wrists passed the 0.3 gate instead of 35 %, and there were fewer false alerts.
+#   To get the old behaviour back: pose: {low_res_h: 0}
+#
+# Tried and left out, because they did not help across clips (numbers in task-17-report.md):
+#   shelf_change.cell_px: 16. It saw more true takes on the tuning clips, but on the held-out clips it gave
+#     4 more false alerts and 60 % more false picks.
+#   models.detector.classes.product: []. No effect: no product was ever tracked off a shelf at 320x240.
+#   reid.min_crop_h: 40 (more ids per person), pose.min_box_h: 32 (no effect), behavior wrist gate 0.2 and an
+#   elbow fallback for the hand (more false reaches and concealments), and CLAHE, sharpening, denoising, better
+#   upscaling and shelf-region crops for the detector (no more people found).
+{}

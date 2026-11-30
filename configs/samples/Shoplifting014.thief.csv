@@ -1,0 +1,152 @@
+time_s,x,y,incident,member,note
+34,208,142,1,thief,woman in leopard-print kurta, orange headscarf, red trousers
+35,222,158,1,thief,thief
+36,202,150,1,thief,reaches the right rack
+37,182,158,1,thief,takes the dark garment
+38,162,158,1,thief,thief
+39,158,177,1,thief,thief
+40,147,177,1,thief,thief
+41,152,177,1,thief,thief
+42,148,160,1,thief,thief
+50,187,210,1,thief,crouched at the bottom
+57,50,187,1,thief,crouched at the bottom left
+58,55,187,1,thief,thief
+59,52,187,1,thief,thief
+60,57,178,1,thief,thief
+61,62,178,1,thief,thief
+62,50,180,1,thief,thief
+63,55,180,1,thief,thief
+64,77,180,1,thief,thief
+65,111,180,1,thief,thief
+70,206,215,1,thief,crouched at the bottom
+80,205,220,1,thief,crouched at the bottom
+100,56,200,1,thief,bottom left
+110,132,167,1,thief,thief
+120,206,72,1,thief,unsure: standing at the right rack
+130,206,88,1,thief,unsure: behind the woman in red
+140,38,193,1,thief,crouched at the bottom left
+147,35,202,1,thief,thief
+148,40,193,1,thief,thief
+149,37,202,1,thief,thief
+150,50,203,1,thief,thief
+151,30,203,1,thief,thief
+152,52,212,1,thief,thief
+153,48,203,1,thief,thief
+154,53,203,1,thief,thief
+155,50,205,1,thief,thief
+156,51,205,1,thief,thief
+157,43,205,1,thief,thief
+158,40,205,1,thief,thief
+159,37,205,1,thief,leaving at the bottom-left corner
+1074,200,79,2,thief,same woman (leopard-print kurta, headscarf, red trousers)
+1075,205,79,2,thief,thief
+1076,206,83,2,thief,reaches the right rack
+1077,186,83,2,thief,takes the grey garment
+1078,187,75,2,thief,thief
+1079,192,77,2,thief,thief
+1080,192,81,2,thief,thief
+1081,181,102,2,thief,thief
+1082,169,110,2,thief,thief
+1090,203,193,2,thief,crouched at the bottom
+1091,217,187,2,thief,thief
+1092,188,187,2,thief,thief
+1093,160,187,2,thief,thief
+1094,190,162,2,thief,thief
+1095,195,153,2,thief,thief
+1096,200,113,2,thief,thief
+1097,205,105,2,thief,thief
+1098,202,88,2,thief,thief
+1100,223,97,2,thief,thief
+1110,228,97,2,thief,thief
+1120,200,100,2,thief,thief
+1130,197,100,2,thief,thief
+1140,193,100,2,thief,thief
+1150,194,100,2,thief,thief
+1160,199,92,2,thief,thief
+1170,200,68,2,thief,thief
+1180,205,85,2,thief,holds a striped shirt up
+1187,193,77,2,thief,thief
+1188,198,77,2,thief,thief
+1189,199,77,2,thief,thief
+1190,200,78,2,thief,thief
+1191,205,78,2,thief,thief
+1192,202,78,2,thief,thief
+1193,198,78,2,thief,thief
+1194,203,78,2,thief,thief
+1195,204,80,2,thief,thief
+1196,213,72,2,thief,thief
+1197,193,80,2,thief,thief
+1198,152,97,2,thief,thief
+1199,153,88,2,thief,thief
+1200,137,83,2,thief,thief
+1201,130,83,2,thief,leaving
+1523,188,117,3,thief,same woman (leopard-print kurta, red trousers, braid, orange dupatta)
+1524,180,117,3,thief,thief
+1525,181,117,3,thief,thief
+1526,178,117,3,thief,reaches the right rack
+1527,178,117,3,thief,thief
+1528,154,143,3,thief,thief
+1529,155,160,3,thief,thief
+1530,189,185,3,thief,thief
+1531,190,210,3,thief,crouching at the bottom
+1540,187,160,3,thief,thief
+1542,167,203,3,thief,crouched at the bottom
+1543,172,203,3,thief,thief
+1544,168,212,3,thief,thief
+1545,165,203,3,thief,thief
+1546,170,203,3,thief,thief
+1547,150,205,3,thief,going below the bottom edge
+1560,203,172,3,thief,thief
+1570,171,150,3,thief,thief
+1580,197,192,3,thief,thief
+1590,202,117,3,thief,thief
+1600,190,117,3,thief,thief
+1610,195,175,3,thief,thief
+1620,200,160,3,thief,thief
+1630,213,93,3,thief,thief
+1640,202,93,3,thief,thief
+1650,203,110,3,thief,thief
+1660,153,110,3,thief,thief
+1670,154,103,3,thief,thief
+1680,205,95,3,thief,thief
+1690,202,103,3,thief,thief
+1720,188,122,3,thief,thief
+1730,113,163,3,thief,unsure
+1740,206,97,3,thief,thief
+1750,203,97,3,thief,thief
+1760,153,155,3,thief,thief
+1770,192,108,3,thief,thief
+1780,163,83,3,thief,thief
+1790,202,92,3,thief,thief
+1800,198,92,3,thief,thief
+1810,241,92,3,thief,thief
+1820,225,85,3,thief,thief
+1830,138,85,3,thief,thief
+1840,202,110,3,thief,thief
+1850,203,110,3,thief,thief
+1860,128,93,3,thief,unsure
+1870,188,95,3,thief,thief
+1880,213,95,3,thief,thief
+1890,214,95,3,thief,thief
+1900,190,103,3,thief,thief
+1910,203,120,3,thief,thief
+1920,171,97,3,thief,thief
+1930,213,147,3,thief,thief
+1950,203,113,3,thief,thief
+1960,212,105,3,thief,thief
+1970,200,125,3,thief,thief
+1980,213,100,3,thief,thief
+1990,210,100,3,thief,thief
+2000,190,108,3,thief,thief
+2010,199,117,3,thief,thief
+2015,150,93,3,thief,thief
+2016,134,102,3,thief,thief
+2017,135,102,3,thief,thief
+2018,169,110,3,thief,thief
+2019,195,110,3,thief,thief
+2020,200,95,3,thief,thief
+2021,197,95,3,thief,thief
+2022,193,103,3,thief,thief
+2023,173,87,3,thief,thief
+2024,145,70,3,thief,walking to the top left
+2025,117,72,3,thief,leaving at the top left

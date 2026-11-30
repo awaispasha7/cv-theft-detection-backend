@@ -1,0 +1,5 @@
+time_s,type,camera,note
+164.5,reach,cam008,man in grey striped shirt standing in the top-right door leans over the monitor to the paper stack (160-164.5 s) while the seller is away; nothing taken yet
+173.0,reach,cam008,second reach over the monitor to the paper stack (171-173 s)
+173.0,pick,cam008,lifts a mobile phone off the top of the paper stack beside the monitor (172.5 s); the stack top is empty afterwards
+175.0,exit_risk,cam008,steps back into the shop door at the top right with the phone and stands there; walks out of view at the top at ~185 s

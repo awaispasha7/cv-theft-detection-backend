@@ -12,7 +12,8 @@ class RedisState:
 
 
 def create_redis(redis_url: str) -> RedisState:
-    client = redis.Redis.from_url(redis_url, decode_responses=True)
+    # from_url never connects: a Redis that is down shows up on the first command, which then gives up after 0.5 s
+    client = redis.Redis.from_url(redis_url, decode_responses=True, socket_connect_timeout=0.5, socket_timeout=0.5)
     return RedisState(client=client)
 
 

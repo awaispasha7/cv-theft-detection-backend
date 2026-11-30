@@ -7,6 +7,7 @@ import numpy as np
 
 from core.types import BBox, Detection, Frame
 from core.vision.interfaces import Detector
+from core.vision.ort import create_session as _create_ort_session
 
 
 @dataclass(frozen=True)
@@ -31,8 +32,10 @@ class YoloOnnxDetector(Detector):
         onnx_path: str,
         conf_threshold: float = 0.5,
         label_map: dict[int, str] | None = None,
+        iou_threshold: float = 0.5,
     ):
         self.conf_threshold = float(conf_threshold)
+        self.iou_threshold = float(iou_threshold)
         self.label_map = label_map or {}
 
         if onnx_path and os.path.exists(onnx_path):
@@ -43,14 +46,20 @@ class YoloOnnxDetector(Detector):
     def detect(self, frame: Frame) -> list[Detection]:
         if self._rt.kind == "noop":
             return []
-        return _ort_infer_yolo(self._rt.session, frame, self.conf_threshold, self.label_map)
+        dets = _ort_infer_yolo(self._rt.session, frame, self.conf_threshold, self.label_map)
+        if len(dets) < 2:
+            return dets
+        # YOLO's raw output has ~10 overlapping boxes per object; keep the best one per class.
+        import cv2
 
-
-def _create_ort_session(onnx_path: str):
-    import onnxruntime as ort
-
-    providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
-    return ort.InferenceSession(onnx_path, providers=providers)
+        keep = cv2.dnn.NMSBoxesBatched(
+            [[d.bbox.x1, d.bbox.y1, d.bbox.width(), d.bbox.height()] for d in dets],
+            [d.score for d in dets],
+            [d.class_id for d in dets],
+            self.conf_threshold,
+            self.iou_threshold,
+        )
+        return [dets[i] for i in keep]
 
 
 def _letterbox(img: np.ndarray, new_w: int, new_h: int) -> tuple[np.ndarray, float, int, int]:

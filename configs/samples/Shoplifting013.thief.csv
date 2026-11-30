@@ -1,0 +1,73 @@
+time_s,x,y,incident,member,note
+9,272,110,1,blonde,unsure: blonde at the right end of the table
+10,275,105,1,blonde,unsure: blonde at the right end of the table
+11,265,105,1,blonde,unsure: blonde at the right end of the table
+12,270,105,1,blonde,unsure: blonde at the right end of the table
+13,265,110,1,blonde,unsure: blonde at the right end of the table
+14,270,100,1,blonde,unsure: blonde at the right end of the table
+15,275,105,1,blonde,unsure: blonde at the right end of the table
+16,265,105,1,blonde,unsure: blonde at the right end of the table
+17,270,105,1,blonde,unsure: blonde at the right end of the table
+20,243,114,1,blonde,unsure: blonde at the right end of the table
+27,204,113,1,blonde,blonde at the right end of the table
+28,211,103,1,blonde,blonde at the right end of the table
+29,211,105,1,blonde,blonde at the right end of the table
+29,75,185,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+30,205,108,1,blonde,blonde at the right end of the table
+30,35,190,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+31,200,105,1,blonde,blonde at the right end of the table
+31,55,200,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+32,211,128,1,blonde,blonde at the right end of the table
+32,55,200,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+33,215,124,1,blonde,blonde at the right end of the table
+33,55,200,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+34,204,128,1,blonde,blonde at the right end of the table
+34,65,215,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+35,220,124,1,blonde,blonde at the right end of the table
+35,80,220,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+36,220,124,1,blonde,blonde at the right end of the table
+36,80,220,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+37,215,127,1,blonde,blonde at the right end of the table
+37,85,220,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+38,215,127,1,blonde,blonde at the right end of the table
+38,85,220,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+39,204,132,1,blonde,blonde at the right end of the table
+39,85,210,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+40,211,127,1,blonde,blonde at the right end of the table
+40,90,190,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+41,215,123,1,blonde,blonde at the right end of the table
+41,75,185,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+42,220,122,1,blonde,blonde at the right end of the table
+42,50,177,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+43,220,122,1,blonde,blonde at the right end of the table
+43,55,177,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+44,229,117,1,blonde,blonde at the right end of the table
+44,55,177,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+45,229,131,1,blonde,blonde at the right end of the table
+45,45,170,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+46,247,117,1,blonde,unsure: blonde at the right end of the table
+46,55,130,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+47,83,92,1,white_top_blue_cap,woman in white top and blue cap (left wall)
+47,50,190,1,grey_top,woman in grey top (left wall)
+48,60,175,1,grey_top,woman in grey top (left wall)
+49,35,145,1,grey_top,woman in grey top (left wall)
+50,25,145,1,grey_top,woman in grey top (left wall)
+51,25,150,1,grey_top,woman in grey top (left wall)
+52,55,155,1,grey_top,woman in grey top (left wall)
+53,120,160,1,grey_top,woman in grey top (left wall)
+54,300,125,1,group,unsure: group member with bags leaving at the bottom right
+55,300,130,1,group,unsure: group member with bags leaving at the bottom right
+56,300,120,1,group,unsure: group member with bags leaving at the bottom right
+57,282,115,1,group,unsure: group member with bags leaving at the bottom right
+58,280,115,1,group,unsure: group member with bags leaving at the bottom right
+59,280,120,1,group,unsure: group member with bags leaving at the bottom right
+60,280,125,1,group,unsure: group member with bags leaving at the bottom right
+61,290,140,1,group,unsure: group member with bags leaving at the bottom right
+62,285,150,1,group,unsure: group member with bags leaving at the bottom right
+63,245,160,1,group,unsure: group member with bags leaving at the bottom right
+63,280,150,1,group,unsure: group member with bags leaving at the bottom right
+64,240,180,1,group,unsure: group member with bags leaving at the bottom right
+64,290,160,1,group,unsure: group member with bags leaving at the bottom right
+65,275,180,1,group,unsure: group member with bags leaving at the bottom right
+66,290,150,1,group,unsure: group member with bags leaving at the bottom right
+67,240,215,1,group,unsure: group member with bags leaving at the bottom right

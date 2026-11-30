@@ -1,0 +1,6 @@
+time_s,type,camera,note
+149.9,reach,cam007,woman in white sleeveless kurta with red dupatta and a large beige bag: right hand comes back from the clothes on the left end of the bench (149.7-149.9 s) as the shopkeeper walks off; item not resolvable (uncertain)
+150.7,concealment_suspected,cam007,same woman holds the beige bag open and pushes fabric into it (150.1-150.9 s); partly hidden by her companion in yellow (uncertain)
+22.5,reach,cam007,"from UCF-Crime temporal annotation; seen: woman with the beige bag (white kurta, multicoloured dupatta) has her hands at the clothes pile on the left end of the bench (21.5-22.5 s) while the shopkeeper is out (uncertain)"
+22.8,concealment_suspected,cam007,"from UCF-Crime temporal annotation; seen: pink/red fabric at the mouth of her beige bag set on the pile (22-22.8 s); not certain it went in"
+34.5,exit_risk,cam007,"from UCF-Crime temporal annotation; seen: same woman walks off the right edge past the bench (34-35 s); she is back at ~92 s"

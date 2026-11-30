@@ -5,18 +5,21 @@ site:
 runtime:
   target_fps: 10
   max_queue_frames: 5
+  # tensorrt: true            # optional, faster: TensorRT (needs requirements-trt.txt and a *_dyn.onnx detector);
+  #                           # without it the same model runs on CUDA and the log says so
+  # trt_cache_dir: "models/trt_cache"   # built on the first start (about a minute); delete after driver / TensorRT updates
+  # trt_fp16: false           # half precision: only for a model that passes `python scripts/benchmark.py --gate --fp16`
 
 storage:
-  postgres_dsn: "postgresql+psycopg2://cv:cv@localhost:5432/cv"
-  redis_url: "redis://localhost:6379/0"
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5432/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
 
 models:
   detector:
     type: "rtdetr"
-    # One of: engine_path (TensorRT) or onnx_path (ONNX Runtime)
-    engine_path: ""
-    onnx_path: ""
-    conf_threshold: 0.35
+    engine_path: ""            # leave empty (TensorRT is switched on with runtime.tensorrt)
+    onnx_path: ""              # e.g. models/rtdetr_r50vd_dyn.onnx (python scripts/download_rtdetr.py --dynamic-batch)
+    conf_threshold: 0.35       # a box needs this score to start / keep a track
     iou_threshold: 0.5
     classes:
       person: 0
@@ -26,13 +29,54 @@ models:
     type: "osnet_onnx"
     onnx_path: ""
     input_size: [128, 256]  # (w,h) common for OSNet
-    similarity_threshold: 0.55
+    similarity_threshold: 0.7   # 0.55 merged different people in testing; tune on your footage
+
+# ---- Everything below is optional. Defaults are used when a section is missing. ----
+
+# pose:                        # hands / shoulders / hips; off when onnx_path is empty
+#   onnx_path: "models/rtmpose_s_256x192.onnx"   # python scripts/download_pose.py
+
+# tracker:                     # ByteTrack
+#   low_thresh: 0.1            # boxes down to this score may continue an existing track
+#   track_buffer_s: 3.0        # how long a lost track waits for its object to come back
+
+# replay:                      # only used by cameras whose rtsp_url is a video file
+#   loop: true                 # false = play once
+#   speed: 1.0
+
+# reid:                        # one ID per person across cameras (core/vision/reid/linker.py)
+#   gallery_ttl_s: 600         # a person unseen this long gets a new ID, and earlier pickups no longer follow them
+
+# shelf_change:                # "something left / came back" check on shelf zones (core/vision/shelf_change.py)
+#   cell_px: 24                # grid size in frame pixels; a shelf zone must be at least one cell big
+
+# behavior:                    # thresholds of the behaviour rules (apps/theft_detection/behavior.py)
+#   checkout_min_dwell_s: 5.0  # distances in this section are for a 720-line picture and scale by themselves
+#   bag_class_ids: [24, 26, 28]   # COCO: backpack, handbag, suitcase
+#   staff_s: 3.0               # foot point this long in a `staff` zone: staff for the session, no alerts (0 = off)
+#   min_person_h: 60           # frame pixels, not scaled (pose needs real pixels at any size, so far people
+#                              # lose pickups at 720+ lines too): a person whose tallest recent box is lower
+#                              # is given no pickup, nor is anyone else (0 = off)
+
+# alerts:
+#   cooldown_s: 60             # repeats of the same alert within this time are merged
+#   min_severity: "medium"     # "low" also alerts on the weak "hand near the body" sign (many false alerts)
+
+# evidence:
+#   dir: "data/evidence"       # the oldest evidence files are deleted when it is over max_gb
+#   pre_s: 8                   # seconds of video kept before an alert
+#   post_s: 4
+#   max_gb: 5
 
 cameras:
   - id: "cam_1"
-    rtsp_url: "rtsp://user:pass@ip/stream"
+    # live camera. A file path here = recorded footage (replay).
+    # Keep the password out of this file: ${VAR} is replaced by the environment variable VAR when the config loads
+    # (set DVR_USER / DVR_PASS before starting the backend).
+    rtsp_url: "rtsp://${DVR_USER}:${DVR_PASS}@192.0.2.10:554/cam/realmonitor?channel=1&subtype=0"
+    # start_offset_s: 0        # replay only: skip into the file so all cameras start at the same moment
     enabled: true
-    neighbor_cameras: ["cam_2"]
+    neighbor_cameras: ["cam_2"]              # where a person can walk to next (used to keep one id per person)
     rois:
       shelves:
         - id: "shelf_a"
@@ -40,13 +84,14 @@ cameras:
       exits:
         - id: "exit_a"
           polygon: [[900,0],[1280,0],[1280,720],[900,720]]
+      checkouts: []            # floor area where a paying customer stands, same format
+      staff: []                # where only staff stand (behind a counter, at the till); include the counter
+                               # band where their box ends when the counter hides their feet
 
   - id: "cam_2"
-    rtsp_url: "rtsp://user:pass@ip/stream2"
+    rtsp_url: "rtsp://${DVR_USER}:${DVR_PASS}@192.0.2.10:554/cam/realmonitor?channel=2&subtype=0"
     enabled: false
     neighbor_cameras: ["cam_1"]
     rois:
       shelves: []
       exits: []
-
-

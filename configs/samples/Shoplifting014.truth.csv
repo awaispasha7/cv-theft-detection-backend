@@ -1,0 +1,15 @@
+time_s,type,camera,note
+37.0,reach,cam014,woman in leopard-print kurta / orange headscarf reaches the right rack next to a woman in plain red (36-37 s)
+37.0,pick,cam014,she pulls a dark grey garment off the rack (in her hands at 38 s)
+60.0,concealment_suspected,cam014,crouches at the bottom left behind the woman in red and folds the garment in her lap (40-80 s); the hiding itself is not visible
+150.0,concealment_suspected,cam014,crouched again at the bottom left with dark garments (138-159 s); uncertain
+160.0,exit_risk,cam014,goes out of view at the bottom-left corner while crouched (not an exit zone); seen again at 403 s
+1077.0,reach,cam014,same woman (headscarf on) takes a large grey garment off the right rack (1075-1077 s)
+1077.0,pick,cam014,grey garment in her hands at 1078-1084 s
+1093.0,concealment_suspected,cam014,crouches at the bottom of the view by the lower rack with the garment at her chest (1084-1094 s); hands empty at 1096 s; it may have gone onto the low shelf
+1190.0,reach,cam014,holds a large striped shirt up as a screen while her right hand works at the rack (1174-1194 s); no take visible
+1201.0,exit_risk,cam014,walks out of view at the bottom left (1197-1201 s; not an exit zone); back at about 1310 s
+1526.0,reach,cam014,same leopard-print kurta / red trousers (head now uncovered with a braid and an orange dupatta) reaches up to the right rack
+1526.0,pick,cam014,dark garment in her hands at 1528 s
+1545.0,concealment_suspected,cam014,crouches below the bottom edge of the view with it (1532-1554 s); an empty hanger is left on the floor at 1548-1556 s
+2025.0,exit_risk,cam014,walks out at the top left past the shirt table (2023-2026 s) carrying a grey garment openly

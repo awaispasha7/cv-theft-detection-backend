@@ -173,7 +173,7 @@ cd backend
 python -m uvicorn services.api.main:app --host 0.0.0.0 --port 8000
 
 # Check status
-curl http://localhost:8000/cameras/status
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/cameras/status
 ```
 
 ### 3. View live detections

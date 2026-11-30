@@ -1,0 +1,53 @@
+# store-aisle-detection (720x404, 65 s): ordinary shoppers in a ceramics aisle. The 'exit' at the aisle end is made up.
+# Development clip, no theft in it: every alert here is a false alert. Zones copied from configs/replay.sample.yaml.
+# Staff: none identified (shoppers in an aisle; no counter in view).
+site:
+  id: "sample_store-aisle-detection"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam_aisle"
+    rtsp_url: "../test-media/store-aisle-detection.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "center_table"
+          polygon: [[250,90],[430,90],[470,404],[150,404]]
+        - id: "right_shelf"
+          polygon: [[430,0],[720,0],[720,404],[610,404]]
+      exits:
+        - id: "aisle_end"
+          polygon: [[225,0],[450,0],[450,90],[225,90]]
+      # staff: none visible
+      # ignore: none visible

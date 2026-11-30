@@ -1,0 +1,60 @@
+# Shoplifting017 (public CCTV sample, 320x240, 15 s): small shop counter with a till. The clerk walks
+# away at ~8 s; a man in a beige coat opens his bag on the counter, reaches over it to the staff side
+# (~13 s), puts what he took in the bag and walks off; the clip ends before he leaves the view.
+# Zones drawn for Task 12.
+# Staff: one clerk in a blue shirt and checked cap behind the counter at the bottom left (walks away at ~8 s).
+site:
+  id: "sample_017"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam017"
+    rtsp_url: "../test-media/Shoplifting017_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "behind_counter" # counter top and the staff-side desk: the take is here
+          polygon: [[55,60],[95,55],[150,85],[235,135],[215,165],[150,140],[100,125],[55,105]]
+        - id: "candy_rack"     # rack on the customer side, right
+          polygon: [[190,25],[250,20],[290,70],[280,130],[240,135],[200,105]]
+      exits:
+        - id: "back_door"      # customers come and go at the top of the view
+          polygon: [[60,0],[200,0],[200,18],[60,18]]
+      checkouts:
+        - id: "till"           # customer side of the counter in front of the POS
+          polygon: [[90,45],[175,30],[215,60],[210,105],[150,95],[95,70]]
+      staff:
+        - id: "behind_counter_floor"  # staff side of the counter and the work desk (bottom left, camera side)
+          polygon: [[0,100],[55,105],[100,125],[150,140],[215,165],[250,240],[0,240]]
+      # ignore: none visible

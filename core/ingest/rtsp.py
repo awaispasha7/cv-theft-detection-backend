@@ -5,6 +5,7 @@ import threading
 import time
 from dataclasses import dataclass
 
+from core.config import mask_urls
 from core.types import Frame
 
 
@@ -74,7 +75,7 @@ class RtspStream:
             print(f"[{self.camera_id}] Using PyAV (FFmpeg) for RTSP ingest...")
             return self._run_pyav(av)
         except Exception as e:
-            print(f"[{self.camera_id}] PyAV failed: {e}, trying OpenCV...")
+            print(f"[{self.camera_id}] PyAV failed: {mask_urls(str(e))}, trying OpenCV...")
 
         # Fallback: OpenCV
         try:
@@ -84,7 +85,7 @@ class RtspStream:
             return self._run_opencv(cv2)
         except Exception as e:
             print(f"[{self.camera_id}] ERROR: Both PyAV and OpenCV failed!")
-            print(f"[{self.camera_id}] Error: {e}")
+            print(f"[{self.camera_id}] Error: {mask_urls(str(e))}")
             print(f"[{self.camera_id}] Stream will remain idle (API still works but no video)")
             # Keep the thread alive but idle so the API can still boot for config/event testing.
             while not self._stop.is_set():
@@ -92,7 +93,7 @@ class RtspStream:
             return
 
     def _run_opencv(self, cv2) -> None:
-        print(f"[{self.camera_id}] Connecting to RTSP: {self.rtsp_url}")
+        print(f"[{self.camera_id}] Connecting to RTSP: {mask_urls(self.rtsp_url)}")
         self._cap = cv2.VideoCapture(self.rtsp_url)
         if not self._cap.isOpened():
             print(f"[{self.camera_id}] Initial connection failed, retrying every 1s...")
@@ -131,7 +132,7 @@ class RtspStream:
             self._emit_frame(now=now, img=img)
 
     def _run_pyav(self, av) -> None:
-        print(f"[{self.camera_id}] Connecting to RTSP via PyAV: {self.rtsp_url}")
+        print(f"[{self.camera_id}] Connecting to RTSP via PyAV: {mask_urls(self.rtsp_url)}")
         emit_interval = 1.0 / float(self.target_fps)
         last_emit = 0.0
 
@@ -182,7 +183,7 @@ class RtspStream:
 
                         self._emit_frame(now=now, img=img)
             except Exception as e:
-                print(f"[{self.camera_id}] PyAV decode error: {e}")
+                print(f"[{self.camera_id}] PyAV decode error: {mask_urls(str(e))}")
                 retry_count += 1
                 time.sleep(1.0)
             finally:

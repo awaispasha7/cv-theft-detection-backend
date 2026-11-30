@@ -1,0 +1,56 @@
+# Shoplifting012 (public CCTV sample, 320x240, 781 s): saree shop, long white counter, customer chairs on
+# its left, salesman on its right. A woman (yellow kurta, black dupatta, maroon handbag) is shown sarees
+# from ~92 s to ~516 s and walks out at the top (~521 s). While the salesman is away (266-291 s) she pulls a
+# folded saree to the counter edge at her lap; the take itself is not visible at this size (see report).
+# Zones drawn for Task 15.
+# Staff: salesmen in white or striped shirts stand right of the saree counter.
+site:
+  id: "sample_012"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam012"
+    rtsp_url: "../test-media/Shoplifting012_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "saree_counter"  # whole counter top where the sarees are spread, POS screen at the near end left out
+          polygon: [[120,184],[198,105],[248,73],[300,54],[320,50],[320,92],[293,100],[273,160],[228,222],[210,240],[140,240]]
+      exits:
+        - id: "top_walkway"    # passage past the far end of the counter; she comes and goes here
+          polygon: [[150,0],[320,0],[320,46],[290,55],[250,71],[215,87],[180,95],[160,80],[150,40]]
+      staff:
+        - id: "salesman_side"   # right of the saree counter where the salesman stands
+          polygon: [[320,55],[290,62],[270,100],[252,160],[212,222],[198,240],[320,240]]
+      # ignore: none visible

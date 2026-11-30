@@ -1,0 +1,64 @@
+# Shoplifting003 (public CCTV sample, 320x240, 361 s, one fixed view; the first ~2 s are a grey frame):
+# mobile-phone shop seen through a blue door frame. A group of women in saris comes and goes. One woman
+# (pink sari, green patterned pallu) enters bottom-right at ~251 s, stands at the right counter, crosses to
+# the left glass counter and tucks something into her sari waistband (262.5-265.5 s), then leaves
+# bottom-left (266 s). The take itself is hidden by the fan and the seated customer. Zones drawn for Task 15.
+# Staff: two or three salesmen in blue shirts behind the left glass counter; a man in a light shirt behind the right counter.
+site:
+  id: "sample_003"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam003"
+    rtsp_url: "../test-media/Shoplifting003_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "left_counter"   # glass counter top with phones; staff behind it, customers on the chair side
+          polygon: [[0,128],[150,92],[170,94],[170,114],[58,164],[0,178]]
+        - id: "right_counter"  # low counter with boxed accessories behind the two customer chairs (fan in front)
+          polygon: [[178,62],[262,46],[266,100],[262,118],[226,122],[180,104]]
+        - id: "accessory_stand" # white stand with hanging accessories
+          polygon: [[258,18],[294,18],[294,128],[258,128]]
+      exits:
+        - id: "bottom_left"    # everyone leaves the view at the bottom-left, under the camera
+          polygon: [[0,222],[168,222],[168,240],[0,240]]
+        - id: "bottom_right"   # the thief walks in here; second way to/from the camera side
+          polygon: [[264,222],[320,222],[320,240],[264,240]]
+      staff:
+        - id: "behind_left_counter"   # salesmen in blue stand/sit between the back wall and the glass counter
+          polygon: [[0,90],[60,72],[120,58],[165,52],[165,92],[150,92],[0,128]]
+        - id: "behind_right_counter"  # behind the low accessory counter
+          polygon: [[176,25],[256,12],[262,46],[178,62]]
+      # ignore: none visible

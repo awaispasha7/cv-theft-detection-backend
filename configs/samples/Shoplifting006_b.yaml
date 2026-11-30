@@ -1,0 +1,61 @@
+# Shoplifting006_b (public CCTV sample, 320x240, edited compilation from one fixed camera; this is
+# 22.8-75.7 s of the file, plays at ~0.86x real time). Small jewellery shop seen from above: street door
+# top left, glass showcase bottom right with the shopkeeper behind it. A man in a blue cap stands at the
+# showcase; a group of women with children comes in (27 s of the segment) and crowds the showcase; a woman
+# in a brown dotted dress hands a small red box to the cap man (34.8 s), who walks out of the door at once
+# (36 s); the women leave by ~48 s and the shopkeeper runs to the door. Zones drawn for Task 15.
+# Staff: the shopkeeper, a woman in red, sits behind the showcase at the bottom right (runs to the door at ~44 s of 006_b).
+site:
+  id: "sample_006_b"
+  timezone: "UTC"
+
+offline:
+  seconds: 52.9
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam006"
+    rtsp_url: "../test-media/Shoplifting006_x264.mp4"
+    start_offset_s: 22.8
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "showcase"       # glass jewellery counter; the shopkeeper sits behind it (bottom right)
+          polygon: [[240,90],[305,98],[310,150],[280,200],[230,240],[150,240],[175,200],[200,145]]
+      exits:
+        - id: "street_door"    # open shop door at the top left
+          polygon: [[0,0],[160,0],[160,60],[140,105],[100,112],[40,100],[0,90]]
+      staff:
+        - id: "shopkeeper_seat"  # right of and below the showcase; only the shopkeeper is here
+          polygon: [[305,60],[320,60],[320,240],[225,240],[280,195],[310,150],[305,98]]
+      # ignore: none visible

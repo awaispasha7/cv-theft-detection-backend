@@ -72,6 +72,20 @@ Your Dahua DVR RTSP URLs follow this format:
 rtsp://username:password@IP:554/cam/realmonitor?channel=X&subtype=Y
 ```
 
+Do not write the password into the config file. Write `${DVR_USER}` / `${DVR_PASS}` and set those
+environment variables before starting the backend (`rtsp_url` / `source` are expanded when the config loads):
+```powershell
+$env:DVR_USER = "<dvr user>"; $env:DVR_PASS = "<dvr password>"
+```
+
+This lasts for one PowerShell window only. If the backend must start by itself after a reboot, set the
+variables for your Windows user instead, once, then start a new window:
+```powershell
+[Environment]::SetEnvironmentVariable('DVR_USER', '<dvr user>', 'User')
+[Environment]::SetEnvironmentVariable('DVR_PASS', '<dvr password>', 'User')
+```
+If a variable is missing, `${DVR_PASS}` stays as plain text and the cameras fail to connect.
+
 - **`subtype=0`**: Main stream (higher resolution, more bandwidth)
 - **`subtype=1`**: Substream (lower resolution, less bandwidth) - may not work on all channels
 
@@ -79,12 +93,29 @@ Example (for channels 1, 4, 7):
 ```yaml
 cameras:
   - id: ch_1
-    url: rtsp://cv_affan:affan12345678@192.168.100.8:554/cam/realmonitor?channel=1&subtype=0
+    rtsp_url: rtsp://${DVR_USER}:${DVR_PASS}@<DVR_IP>:554/cam/realmonitor?channel=1&subtype=0
   - id: ch_4
-    url: rtsp://cv_affan:affan12345678@192.168.100.8:554/cam/realmonitor?channel=4&subtype=0
+    rtsp_url: rtsp://${DVR_USER}:${DVR_PASS}@<DVR_IP>:554/cam/realmonitor?channel=4&subtype=0
   - id: ch_7
-    url: rtsp://cv_affan:affan12345678@192.168.100.8:554/cam/realmonitor?channel=7&subtype=0
+    rtsp_url: rtsp://${DVR_USER}:${DVR_PASS}@<DVR_IP>:554/cam/realmonitor?channel=7&subtype=0
 ```
+
+## Security
+
+- **API key.** Every endpoint except `/` and `/health` needs a key: `Authorization: Bearer <key>`, or
+  `?token=<key>` on GET requests (for `<img>`, `<video>` and the event stream, which cannot send headers).
+  Set `API_TOKEN` in the environment, or leave it unset: the backend then creates a random key in
+  `data/api_token.txt` on first start and reuses it. Read the key from that file; it is never logged (the access log shows `token=***`).
+  Type it once in the dashboard ("Access key"); the browser keeps it in local storage.
+- Keep the API on the private network or Tailscale; do not expose it to the internet. Web-server access logs
+  contain the `?token=` of image/video requests, so do not ship them elsewhere.
+- `GET /config` shows camera passwords as `***`. `PUT /config` takes a JSON body `{"yaml": "<whole file>"}`,
+  is refused (400, nothing written) when it is not a valid config or holds a `***` password.
+- Postgres and Redis (`docker/docker-compose.yml`) listen on 127.0.0.1 only (also in `docker/docker-compose.override.yml`: Postgres on 5433, the test RTSP server on 8554). Set `POSTGRES_PASSWORD`
+  (default `cv`) and put the same password in `storage.postgres_dsn`. That setting is not expanded from variables, so the password is written in clear text in the config file: keep the file private.
+- **Change the DVR password.** An earlier version of this README held the real DVR user, password and LAN
+  address; they are in this repository's git history (commit `89dcd12`). Removing them from the file does not
+  remove them from history, so change the password on the DVR.
 
 ## Windows N Edition Workaround
 

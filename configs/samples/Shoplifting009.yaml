@@ -1,0 +1,58 @@
+# Shoplifting009 (public CCTV sample, 320x240, 173 s, one fixed view): mobile-phone shop, glass counter seen
+# from high behind it, the glass street door at the top-left. A man in a beige checked shirt who has sat at
+# the left end of the counter since ~78 s reaches across and takes a boxed phone (148.5 s), sets it down low
+# at his side (151.5 s), picks it up again (164.5 s) and walks out of the door with it (169.5 s).
+# Zones drawn for Task 15.
+# Staff: a clerk in a blue shirt (and at times a man in dark clothes) at the right part of the counter, in front of the dark shelves.
+site:
+  id: "sample_009"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam009"
+    rtsp_url: "../test-media/Shoplifting009_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "counter"        # glass counter top with phones + the stacked phone boxes (take at ~240,180)
+          polygon: [[95,160],[180,140],[260,122],[320,128],[320,240],[130,240],[100,200]]
+        - id: "left_cabinet"   # red-framed glass cabinet left of the counter; the box is set down here
+          polygon: [[0,135],[60,138],[100,158],[100,200],[60,240],[0,240]]
+      exits:
+        - id: "street_door"    # glass door at the top-left; he steps out over the threshold at ~(118,128)
+          polygon: [[20,0],[175,0],[175,122],[100,136],[20,112]]
+      staff:
+        - id: "right_behind_counter"  # clerk's place at the right part of the counter, in front of the dark shelves
+          polygon: [[185,40],[290,25],[320,40],[320,128],[260,122],[185,138]]
+      # ignore: none visible

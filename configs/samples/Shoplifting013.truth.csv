@@ -1,0 +1,21 @@
+time_s,type,camera,note
+12.0,reach,cam013,blonde at the right end of the table fills a white bag on the bench (9-12 s); what she takes is hidden by the table
+30.5,reach,cam013,blonde grabs the pink stack off the low bench (28.5-30.5 s)
+30.5,pick,cam013,pink stack leaves the low bench (gone by 31 s)
+31.5,concealment_suspected,cam013,pink items go into the bag at her side
+31.0,reach,cam013,woman in white top / blue cap reaches the left wall shelf (29-31 s)
+30.5,pick,cam013,she takes items off the left wall shelf
+31.0,concealment_suspected,cam013,puts them into a white bag
+33.0,reach,cam013,same woman bends to the left wall shelf again (32-33 s)
+36.0,concealment_suspected,cam013,kneels over a grey bag on the floor and stuffs it (34-39 s)
+34.5,reach,cam013,blonde empties the tray on the table top (33.5-34.5 s)
+34.5,pick,cam013,tray contents leave the table (tray empty at 35 s)
+35.5,concealment_suspected,cam013,tray contents go into her bag
+45.0,reach,cam013,woman in white top crouches at the left wall shelf (42-45 s)
+44.0,pick,cam013,takes items off the left wall shelf
+44.5,concealment_suspected,cam013,into an H&M bag on the floor
+50.5,reach,cam013,woman in grey top reaches the left wall shelf (47-50.5 s)
+50.5,pick,cam013,takes items off the left wall shelf
+51.0,concealment_suspected,cam013,into her H&M bag
+65.0,exit_risk,cam013,woman with the filled bags reaches the bottom right corner
+67.0,exit_risk,cam013,two more of the group walk out towards the camera at the bottom (clip ends)

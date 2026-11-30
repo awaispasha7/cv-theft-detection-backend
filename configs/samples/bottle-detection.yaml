@@ -1,0 +1,48 @@
+# bottle-detection (640x360, 40 s): a hand takes water bottles off a table and puts them back; no whole person in view.
+# Development clip, no theft in it: every alert here is a false alert. Zones copied from configs/replay.sample.yaml.
+# Staff: no person in view (only a hand).
+site:
+  id: "sample_bottle-detection"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam_table"
+    rtsp_url: "../test-media/bottle-detection.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "table"
+          polygon: [[0,60],[640,60],[640,330],[0,330]]
+      # staff: none visible
+      # ignore: none visible

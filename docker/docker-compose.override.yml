@@ -1,0 +1,12 @@
+# Local-machine overrides, picked up automatically by `docker compose up -d` in this folder.
+services:
+  postgres:
+    # Host port 5432 is taken by the PostgreSQL 17 Windows service on this machine.
+    ports: !override
+      - "127.0.0.1:5433:5432"
+
+  # Fake cameras for testing without the DVR: publish a video to rtsp://localhost:8554/<name>
+  rtsp:
+    image: bluenviron/mediamtx:latest
+    ports:
+      - "127.0.0.1:8554:8554"

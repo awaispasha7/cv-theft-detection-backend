@@ -162,14 +162,17 @@ python -m uvicorn services.api.main:app --host 0.0.0.0 --port 8000
 
 ### 5. Test Detection (Debug)
 ```bash
-# Check if detector is loaded
+# Check if detector is loaded (no key needed)
 curl http://localhost:8000/health
 
+# Every other call needs the API key (README "Security"): env API_TOKEN or data/api_token.txt
+TOKEN=$(cat data/api_token.txt)
+
 # Check camera status
-curl http://localhost:8000/cameras/status
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/cameras/status
 
 # Check recent events
-curl http://localhost:8000/events/recent
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8000/events/recent
 ```
 
 ## 📊 Performance Targets
@@ -224,7 +227,7 @@ curl http://localhost:8000/events/recent
 - **Vercel Frontend:** https://cv-theft-detection.vercel.app
 - **Backend (Tailscale HTTPS):** https://fawaz.tail9cd799.ts.net
 - **Backend (Local):** http://localhost:8000
-- **API Docs:** http://localhost:8000/docs
+- **API Docs:** turned off (`/docs`, `/redoc` and `/openapi.json` are disabled since the API key was added)
 
 ---
 

@@ -102,7 +102,7 @@ def main():
         print("\nNext steps:")
         print("  1. Update configs/site.yaml with correct model paths")
         print("  2. Run: python -m uvicorn services.api.main:app --host 0.0.0.0 --port 8000")
-        print("  3. Test detection at: http://localhost:8000/docs")
+        print("  3. Check it runs: http://localhost:8000/health (other calls need the API key, see README Security)")
     else:
         print("WARNING: Some models are missing. Please download them manually.")
         print("\nFor a quick MVP test, I recommend:")

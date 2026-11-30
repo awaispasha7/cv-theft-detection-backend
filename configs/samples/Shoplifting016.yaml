@@ -1,0 +1,53 @@
+# Shoplifting016 (public CCTV sample, 320x240, 49 s): a woman at a rack of computer boxes takes a small
+# item at ~22 s, hides it at her waist and walks out at the top of the view. Zones drawn for Task 12.
+# Staff: none seen in this clip (the office chair at the red desk is empty throughout).
+site:
+  id: "sample_016"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam016"
+    rtsp_url: "../test-media/Shoplifting016_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "left_rack"      # computer boxes, the take is on the lower shelves
+          polygon: [[0,0],[100,0],[102,100],[85,160],[65,240],[0,240]]
+      exits:
+        - id: "back_aisle"     # she leaves past the chair at the top of the view
+          polygon: [[105,0],[230,0],[230,95],[105,95]]
+      staff:
+        - id: "desk_chair"      # office chair at the red desk (staff seat; empty in this clip, drawn from the layout)
+          polygon: [[170,52],[230,52],[230,150],[170,150]]
+      # ignore: none visible

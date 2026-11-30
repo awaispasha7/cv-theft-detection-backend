@@ -1,0 +1,15 @@
+time_s,type,camera,note
+8.0,reach,cam010,half-visible person at the bottom edge reaches up into the Pringles end cap (6-8 s)
+13.0,reach,cam010,same person handles the bottom shelf of the end cap (9-13 s)
+14.5,reach,cam010,reaches up into the end cap again
+24.0,reach,cam010,end cap again (22-24 s); a can is lifted but where it goes is not visible
+25.0,reach,cam010,girl with the backpack reaches the right-hand shelf of the left aisle (24-25 s)
+25.0,pick,cam010,she takes a yellow item off that shelf
+27.0,concealment_suspected,cam010,puts it into the backpack she carries in front of her (26-29 s)
+34.0,exit_risk,cam010,walks out of view at the bottom of the left aisle with the backpack (she comes back at 45 s)
+42.0,reach,cam010,bottom-edge person reaches into the end cap
+49.5,reach,cam010,bottom-edge person reaches up into the end cap
+83.5,exit_risk,cam010,girl walks out at the bottom of the left aisle again with the backpack
+60.5,reach,cam010,"from UCF-Crime temporal annotation; seen: girl with the backpack (back up the left aisle since ~48 s) has her hand at the right-hand shelf by a yellow item (59.5-60.5 s) (uncertain)"
+60.5,pick,cam010,"from UCF-Crime temporal annotation; seen: the yellow item is no longer at the shelf after 61 s (uncertain at 320x240)"
+62.0,concealment_suspected,cam010,"from UCF-Crime temporal annotation; seen: both hands at the backpack she carries in front of her (61-62.5 s) (uncertain)"

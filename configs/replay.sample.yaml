@@ -1,0 +1,77 @@
+# Recorded footage played as live cameras. Run from the backend folder:
+#   offline, fast:   python scripts/replay_offline.py --config configs/replay.sample.yaml --out data/replay/sample
+#   as live cameras: $env:CONFIG_PATH="configs/replay.sample.yaml"; python -m uvicorn services.api.main:app --port 8000
+# The three clips are development samples, not shop footage: zones and the checkout are made up
+# so that every rule has something to work on. For real cameras put rtsp:// URLs in rtsp_url.
+site:
+  id: "replay_sample"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+  tensorrt: true   # needs requirements-trt.txt; falls back to CUDA with one log line when it is missing
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd_dyn.onnx"  # python scripts/download_rtdetr.py --dynamic-batch
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]  # COCO bottle. The aisle clip is full of cups and bowls the model half-sees: listing them gives false picks
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+replay:
+  loop: true
+  speed: 1.0
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam_table"            # a hand takes bottles off a table and puts them back
+    rtsp_url: "../test-media/bottle-detection.mp4"
+    neighbor_cameras: ["cam_aisle", "cam_door"]
+    rois:
+      shelves:
+        - id: "table"
+          polygon: [[0,60],[640,60],[640,330],[0,330]]
+
+  - id: "cam_aisle"            # shoppers reach to shelves in an aisle
+    rtsp_url: "../test-media/store-aisle-detection.mp4"
+    neighbor_cameras: ["cam_table", "cam_door"]
+    rois:
+      shelves:
+        - id: "center_table"
+          polygon: [[250,90],[430,90],[470,404],[150,404]]
+        - id: "right_shelf"
+          polygon: [[430,0],[720,0],[720,404],[610,404]]
+      exits:
+        - id: "aisle_end"
+          polygon: [[225,0],[450,0],[450,90],[225,90]]
+
+  - id: "cam_door"             # people walk through a room with a door
+    rtsp_url: "../test-media/people-detection.mp4"
+    neighbor_cameras: ["cam_table", "cam_aisle"]
+    rois:
+      exits:
+        - id: "door"
+          polygon: [[0,215],[190,215],[150,330],[0,330]]
+      checkouts:
+        - id: "demo_till"      # there is no till in this clip; made up to exercise the rule
+          polygon: [[480,230],[700,230],[660,400],[440,400]]

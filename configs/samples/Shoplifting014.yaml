@@ -1,0 +1,62 @@
+# Shoplifting014 (public CCTV sample, 320x240, 37 min, one fixed camera "CAM04", no cuts): clothing shop
+# aisle, folded shirts on the left, a rack of trousers/jackets on the right. A woman in a leopard-print
+# kurta and red trousers keeps taking garments off the right rack and crouching with them at the bottom
+# of the view (37-160 s with a woman in red screening her, 1077-1201 s, 1526-2025 s). Zones drawn for
+# Task 15; the long run is mostly browsing, so it also measures false alerts per hour.
+# Staff: not identifiable (no counter or till in view; a man in a checked shirt helps at the right rack at times).
+site:
+  id: "sample_014"
+  timezone: "UTC"
+
+runtime:
+  target_fps: 10
+  max_queue_frames: 5
+
+storage:
+  postgres_dsn: "postgresql+psycopg2://cv:cv@127.0.0.1:5433/cv"
+  redis_url: "redis://127.0.0.1:6379/0"
+
+models:
+  detector:
+    type: "rtdetr"
+    engine_path: ""
+    onnx_path: "models/rtdetr_r50vd.onnx"
+    conf_threshold: 0.35
+    iou_threshold: 0.5
+    classes:
+      person: 0
+      product: [39]
+
+  reid:
+    type: "osnet_onnx"
+    onnx_path: "models/osnet_x1_0.onnx"
+    input_size: [128, 256]
+    similarity_threshold: 0.7
+
+pose:
+  onnx_path: "models/rtmpose_s_256x192.onnx"
+
+behavior:
+  bag_class_ids: [24, 26, 28]  # COCO: backpack, handbag, suitcase
+
+cameras:
+  - id: "cam014"
+    rtsp_url: "../test-media/Shoplifting014_x264.mp4"
+    neighbor_cameras: []
+    rois:
+      shelves:
+        - id: "right_rack"     # trousers/jackets on shelves and hangers: every take is here
+          polygon: [[225,25],[306,25],[306,240],[245,240],[240,100],[228,60]]
+        - id: "left_table"     # folded shirts; garments are also laid down here
+          polygon: [[13,35],[60,30],[78,60],[86,100],[92,150],[122,170],[122,240],[13,240]]
+        - id: "back_rack"      # black trousers display at the far end of the aisle
+          polygon: [[100,28],[168,28],[168,135],[100,130]]
+      exits:
+        - id: "back_aisle"     # far end of the aisle (staff and some customers leave here)
+          polygon: [[170,25],[228,25],[228,90],[170,90]]
+        - id: "top_left"       # gap between the shirt table and the back display; the thief leaves here at 768 s and 2025 s
+          polygon: [[84,92],[112,92],[122,165],[92,165]]
+      # staff: none visible
+      ignore:
+        - id: "mannequin_top_left"  # dressed form (white shirt, grey vest) behind the shirt table; same pose for all 37 min
+          polygon: [[35,0],[100,0],[100,70],[35,70]]
